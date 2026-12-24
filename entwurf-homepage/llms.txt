@@ -1,0 +1,13 @@
+# Christiane Pönisch
+
+> Website der Malerin und Grafikerin Christiane Pönisch aus Leipzig. Gezeigt werden 58 Werke: Hochdruck, Tiefdruck, Stillleben und Portraits mit Titel, Jahr, Maßen und Technik.
+
+Christiane Pönisch studierte Kunstpädagogik und arbeitete viele Jahre als Kunstlehrerin. Ihre Arbeiten waren in Einzel- und Gruppenausstellungen zu sehen, zum Beispiel in Leipzig, Markkleeberg und Markranstädt.
+
+## Seiten
+
+- [Alle Werke](https://christiane-poenisch.de/alle-werke.html): alle Werke auf einer Seite, mit Beschreibung, Jahr, Maßen und Technik
+- [Arbeiten](https://christiane-poenisch.de/arbeiten.html): Werkliste mit Filter, Suche und Einzelansicht
+- [Rundgang](https://christiane-poenisch.de/rundgang.html): die Werke in einer begehbaren 3D-Galerie
+- [Über Mich](https://christiane-poenisch.de/ueber-mich.html): Werdegang und Ausstellungen
+- [Kontakt](https://christiane-poenisch.de/kontakt.html): Fragen zu den Arbeiten per E-Mail
