@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF9EC">
+<title>Rundgang durch die Werke – Christiane Pönisch</title>
+<meta name="description" content="Rundgang durch die Werke von Christiane Pönisch: Druckgrafik und Malerei in einer begehbaren Galerie.">
+<link rel="canonical" href="https://christiane-poenisch.de/rundgang.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Christiane Pönisch">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Rundgang durch die Werke – Christiane Pönisch">
+<meta property="og:description" content="Rundgang durch die Werke von Christiane Pönisch: Druckgrafik und Malerei in einer begehbaren Galerie.">
+<meta property="og:image" content="https://christiane-poenisch.de/bilder/7-Weststrand-2025.jpg">
+<meta property="og:image:alt" content="Weststrand (2025), Hochdruck von Christiane Pönisch">
+<meta property="og:url" content="https://christiane-poenisch.de/rundgang.html">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preload" href="schriften/oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schriften/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="werke.css">
+<link rel="modulepreload" href="three/three.min.js">
+<script defer src="werke.js"></script>
+<script defer src="seite.js"></script>
+<script type="module" src="rundgang.js"></script>
+</head>
+<body class="rundgang">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="wrap">
+<a class="marke" href="./">Christiane Pönisch</a>
+<button id="menu" aria-controls="nav" aria-expanded="false" hidden>Menü</button>
+<nav id="nav" aria-label="Hauptmenü">
+<a href="rundgang.html" aria-current="page">Rundgang</a><a href="arbeiten.html">Arbeiten</a><a href="ueber-mich.html">Über Mich</a><a href="kontakt.html">Kontakt</a>
+<form class="suche" role="search" action="arbeiten.html"><input id="suche" name="suche" type="search" placeholder="Werk suchen …" aria-label="Werk suchen" autocomplete="off"><button aria-label="Suchen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></form>
+</nav>
+</header>
+<main id="inhalt" tabindex="-1">
+<div id="raum">
+<canvas id="buehne" aria-label="Galerie-Rundgang mit den Werken von Christiane Pönisch. Alle Werke stehen auch unter „Arbeiten“."></canvas>
+<div id="schleier"></div>
+</div>
+<div class="gui">
+<p class="hinweis"><span class="maske"><span id="hinweis1"></span></span><span class="maske"><span id="hinweis2"></span></span></p>
+<div class="pfeile"><button id="zurueck" type="button" aria-label="Zurückgehen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><button id="weiter" type="button" aria-label="Weitergehen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+<div class="umschalter" role="group" aria-label="Ansicht"><a href="rundgang.html" aria-current="page">Rundgang</a><a href="arbeiten.html">Liste</a></div>
+<div class="titelblock">
+<div class="raeume" id="raeume" role="group" aria-label="Zu einer Werkgruppe gehen"></div>
+<p id="standort" class="nur-lesbar" role="status"></p>
+<div class="titelzeile">
+<h1><span class="maske"><span>Malerei <i>und Grafik</i></span></span></h1>
+<a class="alle" href="arbeiten.html"><span class="maske"><span>Alle Werke ansehen <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></a>
+</div>
+</div>
+<p class="recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
+</div>
+<button id="oeffnen" class="pille" type="button" tabindex="-1">Werk öffnen</button>
+<section id="werk" class="seite" aria-labelledby="werk-titel" hidden>
+<div class="wrap spalten">
+<div class="bildspalte">
+<button id="werk-bild" class="blatt" type="button" aria-label="Werk vergrößern"></button>
+<div class="bildfuss">
+<span id="werk-stand"></span>
+<a id="werk-raum" href="rundgang.html"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Im Raum ansehen</a>
+<button id="werk-lupe" type="button"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg>Vergrößern</button>
+</div>
+</div>
+<div class="textspalte spaeter">
+<h2 id="werk-titel" tabindex="-1"></h2>
+<p class="kuenstlerin">Christiane Pönisch</p>
+<dl id="werk-daten"></dl>
+<div class="handlung">
+<div class="blaettern"><button id="werk-vor" type="button" aria-label="Vorheriges Werk"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><button id="werk-nach" type="button" aria-label="Nächstes Werk"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+<a id="werk-anfrage" class="knopf" href="kontakt.html">Zu diesem Werk schreiben</a>
+</div>
+<a id="werk-zurueck" class="zurueck" href="#"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Zurück zum Rundgang</a>
+</div>
+</div>
+<div class="band spaeter"><div class="wrap">
+<h3 id="band-titel"></h3>
+<div class="reihe" id="band-reihe"></div>
+</div></div>
+<footer class="wrap"><a class="marke" href="./">Christiane Pönisch</a><a class="recht-link" href="impressum.html">Impressum</a><a class="recht-link" href="datenschutz.html">Datenschutz</a></footer>
+</section>
+</main>
+<noscript><p class="wrap ohnejs"><a href="alle-werke.html">Alle Werke in der einfachen Galerie ansehen</a></p></noscript>
+<dialog id="grossansicht" aria-label="Werk vergrößert">
+<button type="button" class="zu" aria-label="Schließen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<div id="gross-flaeche" tabindex="0"></div>
+</dialog>
+</body></html>

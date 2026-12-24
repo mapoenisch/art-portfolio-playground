@@ -1,0 +1,179 @@
+/* „Rundgang“, „Arbeiten“ und Detailseite der Werke. Ergänzt stil.css. */
+:root {
+  --ink-75: rgba(41, 38, 35, .78);
+  --ink-35: rgba(41, 38, 35, .35);
+  --chip-an: #FCEB93;
+  --passepartout: #F1E3CD;
+  --u: min(100vw / 1440, 100vh / 900);
+  --w: calc(min(100vw, 1440px) / 1440);
+  --raus: cubic-bezier(.2, .7, .2, 1);
+  /* linke und rechte Kante des Inhalts, wie .wrap */
+  --kante: calc(max(0px, (100vw - 1320px) / 2) + var(--rand));
+}
+#werk h2:focus, #liste-titel:focus { outline: none; }
+.ohnejs { position: relative; z-index: 40; background: var(--papier); padding-block: 24px; text-decoration: underline; }
+
+/* ---------- Rundgang ---------- */
+body.rundgang { height: 100vh; overflow: hidden; overscroll-behavior: none; }
+:root:has(.rundgang) { scrollbar-gutter: auto; }
+.rundgang > header { position: relative; z-index: 30; transition: background-color .3s; }
+.rundgang > header::before { content: ""; position: fixed; inset: 0 0 auto; height: 80px; z-index: -1; background: var(--papier); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.rundgang.werk-offen > header::before { opacity: 1; }
+#raum { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#raum.zieht { cursor: grabbing; }
+#raum.ueber-bild { cursor: pointer; }
+#buehne { display: block; width: 100%; height: 100%; }
+#schleier { position: absolute; inset: 0; background: var(--papier); pointer-events: none; }
+.bereit #schleier { opacity: 0; transition: opacity .9s ease-out; }
+
+.gui { position: fixed; inset: 0; z-index: 20; pointer-events: none; transition: opacity .3s, visibility 0s; }
+.gui > * { pointer-events: auto; }
+.werk-offen .gui { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.pfeile { position: absolute; right: calc(var(--kante) + 180px); bottom: calc(150 * var(--u) + 17px); transform: translateY(50%); display: flex; gap: 8px; }
+.pfeile button, .blaettern button { display: grid; place-items: center; width: 48px; aspect-ratio: 1; border: 1.5px solid; border-radius: 50%; background: var(--papier); transition: background-color .25s, color .25s, transform .16s ease-out; }
+.hinweis { position: absolute; right: var(--kante); bottom: calc(150 * var(--u) + 52px); text-align: right; font: 12px/1.65 var(--mono); pointer-events: none; }
+.maske { display: block; overflow: hidden; }
+.maske > span { display: block; }
+.umschalter { position: absolute; right: var(--kante); bottom: calc(150 * var(--u)); display: flex; gap: 2px; width: 166px; padding: 2px; border: 1px solid var(--ink-35); border-radius: 99px; background: var(--papier); }
+.umschalter a { flex: 1 1 auto; display: grid; place-items: center; min-height: 28px; border-radius: 99px; font: 12px/1 var(--mono); }
+.umschalter a[aria-current] { background: var(--tinte); color: var(--papier); }
+.titelblock { position: absolute; left: var(--kante); bottom: calc(36 * var(--u)); pointer-events: none; }
+.titelblock a, .raeume { pointer-events: auto; }
+.raeume { display: flex; gap: calc(24 * var(--u)); margin: 0 0 calc(8 * var(--u)) 2px; font-size: max(17px, calc(20 * var(--u))); }
+.raeume button { min-height: 32px; opacity: .8; white-space: nowrap; transition: opacity .2s; }
+.raeume button:hover { opacity: 1; }
+.raeume button[aria-current] { opacity: 1; font-style: italic; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.titelzeile { display: flex; align-items: flex-end; }
+.rundgang h1 { font-size: calc(124 * var(--u)); line-height: 1; white-space: nowrap; transform: scaleX(.855); transform-origin: 0 100%; margin: 0 -9.5% 0 0; }
+.rundgang h1 i { font-style: normal; }
+.rundgang h1 .maske { margin: -.02em 0 -.11em; }
+.rundgang h1 .maske > span { line-height: 1.12; }
+.alle { flex: none; margin-bottom: max(16px, calc(10 * var(--u))); border-bottom: 1px solid; font: 12.5px/1 var(--mono); }
+.alle .maske > span { display: flex; align-items: center; gap: .6em; min-height: 26px; }
+.gui .recht { position: absolute; right: var(--kante); bottom: 6px; display: flex; gap: 18px; font-size: 15px; }
+.gui .recht a { padding: 4px 0; }
+.pille { position: fixed; left: 0; top: 0; z-index: 25; padding: 9px 15px; border-radius: 99px; background: #1f1b18; color: #fff; font: 12px/1 var(--mono); white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; }
+.pille.an { opacity: 1; visibility: visible; }
+.pille.fest { pointer-events: auto; padding: 11px 16px; }
+
+/* Auftritt: einmalig nach dem Laden */
+.rundgang:not(.bereit) .maske > span { transform: translateY(105%); }
+.rundgang:not(.bereit) :is(.pfeile, .raeume, .umschalter, .recht) { opacity: 0; }
+.bereit .maske > span { animation: aufsteigen 1s var(--raus) calc(.25s + var(--i, 0) * .06s) backwards; }
+.bereit :is(.pfeile, .raeume, .umschalter, .recht) { animation: einblenden 1s var(--raus) .35s backwards; }
+@keyframes aufsteigen { from { transform: translateY(105%); } }
+
+/* Im Rundgang liegt die Detailseite über dem Raum. */
+.rundgang .seite { position: fixed; inset: 0; z-index: 15; overflow: hidden auto; padding-top: 80px; background: var(--papier); animation: einblenden .3s ease-out; scrollbar-color: var(--ton) var(--papier); }
+.rundgang .seite.geht { opacity: 0; transition: opacity .3s; pointer-events: none; }
+
+/* ---------- Liste ---------- */
+.arbeiten .wrap { width: 100%; }
+#liste > .wrap:first-child { padding-block: clamp(28px, 4vw, 56px) 60px; }
+.listenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 36px; padding: 0 14px; border: 1px solid var(--ink-35); font: 12.5px/1 var(--mono); transition: background-color .2s, border-color .2s; }
+.chips button[aria-pressed="true"] { background: var(--chip-an); border-color: var(--tinte); }
+.treffer { margin: 12px 0 40px; font-size: 18px; font-style: italic; }
+.karten { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(52 * var(--w)) calc(46 * var(--w)); padding-inline: 7px; }
+.karte { display: block; width: calc(var(--h) * var(--ar)); }
+.karten .karte { --h: calc(250 * var(--w)); min-width: 160px; }
+.karte .rahmen { display: block; width: calc(var(--h) * var(--ar)); background: var(--passepartout); box-shadow: 0 0 0 7px var(--passepartout); transition: transform .35s var(--raus); }
+.karte .zeile1 { display: block; margin-top: 18px; font-weight: 500; font-size: 16px; line-height: 1.3; }
+.karte .zeile2 { display: block; margin-top: 4px; font: 12px/1.45 var(--mono); color: var(--ink-75); }
+
+/* ---------- Detailseite ---------- */
+.spalten { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: calc(80 * var(--w)); padding-top: calc(28 * var(--w)); }
+.bildspalte { position: sticky; top: calc(28 * var(--w)); align-self: start; display: flex; flex-direction: column; align-items: center; padding-top: 10px; }
+.blatt { display: block; width: min(calc(600 * var(--w)), calc((100vh - 220px) * var(--ar, 1))); max-width: calc(100% - 20px); background: var(--passepartout); box-shadow: 0 0 0 10px var(--passepartout), 0 14px 34px 4px rgba(58, 53, 40, .13); cursor: zoom-in; }
+.blatt.wartet img { visibility: hidden; }
+.bildfuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 28px; font: 12.5px/1 var(--mono); }
+.bildfuss > * { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font: inherit; }
+.bildfuss svg { width: 18px; height: 18px; }
+#werk h2 { font-size: clamp(2.1rem, 1.35rem + 2.3vw, 3.4rem); }
+.kuenstlerin { margin-top: 8px; font-size: 20px; font-style: italic; }
+dl { margin: 34px 0 0; border-bottom: 1px solid var(--ink-35); }
+dl div { display: grid; grid-template-columns: 34% 1fr; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--ink-35); line-height: 1.4; }
+dt { font: 12.5px/1.4 var(--mono); color: var(--ink-75); }
+dd { margin: 0; font-variant-numeric: lining-nums tabular-nums; }
+.handlung { display: flex; gap: 20px; margin-top: 36px; }
+.blaettern { display: flex; gap: 8px; }
+.knopf { display: grid; place-items: center; flex: 1; min-height: 48px; padding: 0 1.2em; background: var(--tinte); color: #fff; font: 500 16px/1.2 var(--schmal); letter-spacing: .06em; text-align: center; text-transform: uppercase; transition: background-color .2s; }
+.zurueck { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; }
+.spaeter { transition: opacity .15s; }
+.seite.oeffnet .spaeter { opacity: 0; }
+.band { margin-top: calc(76 * var(--w)); }
+.band h3 { margin: 0 0 30px; padding-top: 36px; border-top: 1px solid var(--ink-35); font: 600 clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem)/1.1 var(--schmal); text-transform: uppercase; }
+.reihe { display: flex; align-items: flex-end; gap: calc(56 * var(--w)); padding-inline: 7px; }
+.reihe .karte { --h: calc(205 * var(--w)); min-width: 130px; }
+.flieger { position: fixed; z-index: 28; transform-origin: 0 0; pointer-events: none; }
+
+/* ---------- Großansicht ---------- */
+#grossansicht { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; background: var(--papier); }
+#grossansicht .zu { position: fixed; right: 26px; top: 16px; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--papier); }
+#gross-flaeche { overscroll-behavior: contain; display: grid; width: 100%; height: 100%; overflow: auto; cursor: zoom-in; }
+#gross-flaeche img { margin: auto; width: auto; max-width: 94vw; max-height: 92vh; }
+#gross-flaeche.nah { cursor: zoom-out; }
+#gross-flaeche.nah img { max-width: none; max-height: none; }
+
+@media (hover: hover) {
+  .pfeile button:hover, .blaettern button:hover { background: var(--tinte); color: var(--papier); }
+  .karte:hover .rahmen { transform: translateY(-4px); }
+  .chips button:hover { border-color: var(--tinte); }
+  .knopf:hover { background: #000; }
+  .bildfuss :is(a, button):hover, .gui .recht a:hover { text-decoration: underline; text-underline-offset: .3em; }
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+@media (max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+  :root { --u: 1px; --w: 1px; }
+  .raeume { gap: 18px; width: 100vw; margin: 0 0 4px calc(-1 * var(--kante)); padding-inline: var(--kante); overflow-x: auto; scrollbar-width: none; }
+  .hinweis { top: 78px; bottom: auto; left: var(--kante); right: var(--kante); text-align: left; }
+  .titelblock { bottom: 102px; }
+  .titelzeile { display: block; }
+  .rundgang h1 { font-size: min(20vw, 14vh); margin: 0; }
+  .rundgang h1 .maske > span { line-height: .98; padding-top: .06em; }
+  .rundgang h1 .maske { margin-bottom: -.02em; }
+  .rundgang h1 i { display: block; }
+  .alle { display: inline-block; margin: 10px 0 0 2px; }
+  .pfeile { left: var(--kante); right: auto; bottom: 42px; gap: 10px; transform: none; }
+  .umschalter { bottom: 47px; }
+  .umschalter a { min-height: 34px; }
+  .gui .recht { bottom: 8px; font-size: 14px; }
+  .rundgang .seite { padding-top: 74px; }
+  .rundgang > header::before { height: 74px; }
+
+  .spalten { display: block; max-width: 720px; padding-top: 16px; }
+  .bildspalte { position: static; }
+  .blatt { width: min(calc(100% - 16px), calc(66vh * var(--ar, 1))); box-shadow: 0 0 0 8px var(--passepartout), 0 10px 26px 4px rgba(58, 53, 40, .13); }
+  .bildfuss { gap: 4px 20px; margin-top: 22px; }
+  .bildfuss > * { min-height: 40px; }
+  .textspalte { margin-top: 36px; }
+  .handlung { gap: 12px; }
+  .band { margin-top: 44px; }
+  .reihe { gap: 30px; overflow-x: auto; padding: 10px 7px; scroll-snap-type: x proximity; }
+  .reihe .karte { flex: none; --h: 190px; scroll-snap-align: start; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; width: 100vw; margin-inline: calc(-1 * var(--rand)); padding-inline: var(--rand); scrollbar-width: none; }
+  .chips { min-height: 42px; }
+  .chips button { flex: none; min-height: 42px; }
+  .treffer { margin-bottom: 28px; }
+  .karten { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 28px; }
+  .karten .karte { width: 100%; min-width: 0; }
+  .karten .karte .rahmen { width: 100%; }
+}
+@media (orientation: portrait) and (max-height: 620px) {
+  .alle { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .rundgang h1 { font-size: min(7vw, 14vh); }
+  .rundgang h1 i { display: inline; }
+  .raeume, .hinweis { display: none; }
+  .titelblock { bottom: 14px; }
+  .alle { margin-top: 2px; }
+  .pfeile { left: auto; right: var(--kante); bottom: 36px; }
+  .umschalter { bottom: 94px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rundgang *, .arbeiten *, .rundgang *::before { animation: none !important; transition: none !important; }
+}
+@media (scripting: none) { .rundgang .gui { display: none; } }

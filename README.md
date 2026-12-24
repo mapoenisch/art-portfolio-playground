@@ -8,6 +8,7 @@ Portfolio-Website „Malerei und Grafik“. Statisches HTML, CSS und JavaScript 
 | --- | --- |
 | `site/` | die Website (Seiten `index.html`, `arbeiten.html`, `ueber-mich.html`, `kontakt.html`; Skripte `seite.js` für das Menü, `lupe.js` für die Großansicht, `arbeiten.js`, `ueber-mich.js`, `uebergang.js` für den Übergang von der Startseite zu den Arbeiten mit GSAP aus `gsap/`; Werkdaten in `werke.js`; `stil.css`, `galerie-ohne-js.html`, `bilder/`) |
 | `entwurf-rundgang/` | zweiter Entwurf neben `site/`: 3D-Rundgang nach dem MotionSites-Design „Zestwell“. Nutzt Bilder und `werke.js` aus `site/`, deshalb vom Projektordner aus starten: `python3 -m http.server 8790`, dann `http://127.0.0.1:8790/entwurf-rundgang/`. three.js und Schriften kommen derzeit von externen Servern. |
+| `entwurf-homepage/` | dritter Entwurf: Kopie der Original-Homepage (Stand `live/main` 909643c) mit Rundgang, Arbeiten- und Werkseiten, Suche und Schriften aus `entwurf-rundgang/`. Eigenständiger Ordner mit eigenen Bildern: `python3 -m http.server 8790`, dann `http://127.0.0.1:8790/entwurf-homepage/`. three.js und Schriften liegen lokal bei. Nach Änderungen an `werke.js`: `python3 scripts/homepage_karten.py`. Prüfstand und Schritte für den Umzug: `docs/pruefbericht-entwurf-homepage.md`. |
 | `portfolio.config.json` | alle Antworten, Werkgruppen, offene Punkte und die Zuordnung Bildnummer → Originalfoto |
 | `scripts/` | Bildoptimierung und Erzeugen der statischen Ersatzgalerie |
 | `rohfotos/` | Originalfotos, nur lokal (nicht in Git, **separat sichern**) |
