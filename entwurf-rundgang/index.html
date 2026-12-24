@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christiane Pönisch – Malerei und Grafik</title>
+<meta name="description" content="Malerei und Grafik von Christiane Pönisch als Rundgang: Hochdruck, Tiefdruck, Stillleben, Portraits und Selbstportraits in einer gebogenen Galerie.">
+<meta name="theme-color" content="#FFF9EC">
+<link rel="icon" type="image/png" sizes="48x48" href="../site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script defer src="../site/werke.js"></script>
+<script type="module" src="rundgang.js"></script>
+</head>
+<body data-ansicht="raum">
+
+<header class="nav">
+  <a class="logo" href="#rundgang">Christiane Pönisch</a>
+  <nav aria-label="Hauptmenü">
+    <a href="#rundgang" data-ziel="raum">Rundgang</a>
+    <a href="#arbeiten" data-ziel="liste">Arbeiten</a>
+    <a href="#ueber-mich" data-ziel="ueber">Über Mich</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+  <form class="suche" role="search">
+    <input id="suche" type="search" placeholder="Werk suchen…" aria-label="Werk suchen" autocomplete="off">
+    <kbd aria-hidden="true">⌘K</kbd>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+  </form>
+</header>
+
+<main id="raum">
+  <canvas id="buehne" aria-label="Galerie-Rundgang mit den Werken von Christiane Pönisch. Alle Werke stehen auch in der Liste."></canvas>
+  <div id="schleier"></div>
+</main>
+
+<div class="gui">
+  <div class="pfeile">
+    <button id="zurueck" type="button" aria-label="Zurückgehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+    <button id="weiter" type="button" aria-label="Weitergehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </div>
+
+  <p class="hinweis"><span class="maske"><span id="hinweis1">Scrollen oder ziehen zum Gehen</span></span><span class="maske"><span id="hinweis2">Bild anklicken zum Nähertreten</span></span></p>
+
+  <div class="umschalter" role="group" aria-label="Ansicht">
+    <a href="#rundgang" data-ziel="raum">Rundgang</a><a href="#arbeiten" data-ziel="liste">Liste</a>
+  </div>
+
+  <div class="titelblock">
+    <div class="raeume" id="raeume" role="group" aria-label="Zu einer Werkgruppe gehen"></div>
+    <p id="standort" class="nur-lesbar" role="status"></p>
+    <div class="titelzeile">
+      <h1><span class="maske"><span>Malerei <i>und Grafik</i></span></span></h1>
+      <a class="alle" href="#arbeiten"><span class="maske"><span>Alle Werke ansehen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></span></a>
+    </div>
+  </div>
+</div>
+<button id="oeffnen" class="pille" type="button" tabindex="-1">Werk öffnen</button>
+
+<section id="werk" class="seite" aria-labelledby="werk-titel" hidden>
+  <div class="spalten">
+    <div class="bildspalte">
+      <button id="werk-bild" class="blatt" type="button" aria-label="Werk vergrößern"></button>
+      <div class="bildfuss">
+        <span id="werk-stand"></span>
+        <button id="werk-raum" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Im Raum ansehen</button>
+        <button id="werk-lupe" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg>Vergrößern</button>
+      </div>
+    </div>
+    <div class="textspalte spaeter">
+      <h2 id="werk-titel" tabindex="-1"></h2>
+      <p class="kuenstlerin">Christiane Pönisch</p>
+      <dl id="werk-daten"></dl>
+      <div class="handlung">
+        <div class="blaettern">
+          <button id="werk-vor" type="button" aria-label="Vorheriges Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <button id="werk-nach" type="button" aria-label="Nächstes Werk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <button id="werk-anfrage" class="knopf" type="button">Zu diesem Werk schreiben</button>
+      </div>
+    </div>
+  </div>
+  <div class="band spaeter">
+    <h3 id="band-titel"></h3>
+    <div class="reihe" id="band-reihe"></div>
+  </div>
+</section>
+
+<section id="liste" class="seite" aria-labelledby="liste-titel" hidden>
+  <div class="listenkopf">
+    <h2 id="liste-titel" tabindex="-1">Alle Arbeiten</h2>
+    <div class="chips" id="filter" role="group" aria-label="Werkgruppe auswählen"></div>
+  </div>
+  <p id="treffer" class="treffer" role="status"></p>
+  <div id="karten" class="karten"></div>
+</section>
+
+<section id="ueber" class="seite" aria-labelledby="ueber-titel" hidden>
+  <div class="spalten">
+    <div class="bildspalte">
+      <div class="blatt foto"><picture><source srcset="../site/bilder/christiane-poenisch-ueber-mich.webp" type="image/webp"><img src="../site/bilder/christiane-poenisch-ueber-mich.jpg" width="1490" height="1800" loading="lazy" decoding="async" alt="Christiane Pönisch am Arbeitstisch mit der Druckplatte ihres Selbstportraits."></picture></div>
+    </div>
+    <div class="textspalte">
+      <h2 id="ueber-titel" tabindex="-1">Über Mich</h2>
+      <div class="biografie">
+        <p>Christiane Pönisch lebt und arbeitet in Leipzig. Sie studierte Kunstpädagogik und arbeitete viele Jahre als Kunstlehrerin.</p>
+        <p>Seit dem Studium malt sie regelmäßig, unter Anleitung von G. A. Schulz und Kurt Dornis. In Workshops beschäftigte sie sich mit Druckgrafik: im Sommerkurs auf Siebeneichen und bei Hochdruck und Partner in Leipzig.</p>
+        <p>Ihre Arbeiten waren in Einzel- und Gruppenausstellungen zu sehen, zum Beispiel in Leipzig (Universität), in Markkleeberg (Westphalsches Haus) und in Markranstädt (St. Laurentiuskirche).</p>
+      </div>
+      <blockquote>„Kreativität ist der Spaß, den man als Arbeit verkaufen kann.“<cite>Andy Warhol</cite></blockquote>
+      <a class="knopf" href="#kontakt">Kontakt aufnehmen</a>
+    </div>
+  </div>
+  <div class="band">
+    <h3>Selbstportraits</h3>
+    <div class="reihe" id="selbst-reihe"></div>
+  </div>
+</section>
+
+<dialog id="kontakt" class="schublade" aria-labelledby="kontakt-titel">
+  <div class="schubladenkopf"><h2 id="kontakt-titel">Kontakt</h2><button type="button" data-schliessen aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+  <div id="kontakt-werk" class="kontaktwerk" hidden></div>
+  <p class="kontakttext">Fragen zu den gezeigten Arbeiten? Gerne per E-Mail.</p>
+  <div class="schubladenfuss">
+    <p class="mailadresse" data-name="kontakt" data-domain="christiane-poenisch.de"><span>kontakt</span>&#64;<span>christiane-poenisch.de</span></p>
+    <a id="mailknopf" class="knopf">E-Mail schreiben</a>
+    <p class="recht"><a href="../site/impressum.html">Impressum</a><a href="../site/datenschutz.html">Datenschutz</a></p>
+  </div>
+</dialog>
+
+<dialog id="lupe" aria-label="Werk vergrößert">
+  <button type="button" data-schliessen aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <div id="lupe-flaeche" tabindex="0"></div>
+</dialog>
+
+<noscript><p class="ohnejs">Der Rundgang braucht JavaScript. <a href="../site/galerie-ohne-js.html">Alle Werke in der einfachen Galerie ansehen</a></p></noscript>
+</body>
+</html>
