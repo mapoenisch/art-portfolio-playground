@@ -1,106 +1,56 @@
-# Art-Portfolio – Christiane Pönisch
+# Art-Portfolio-Playground – Ideenquelle
 
 **Projektweite Regel:** `AGENTS.md` und `CLAUDE.md` müssen immer denselben Inhalt haben. Übernimm jede Änderung im selben Arbeitsschritt in beide Dateien und prüfe vor Abschluss mit `diff -u AGENTS.md CLAUDE.md`, dass sie identisch sind.
 
-Statische Portfolio-Website „Malerei und Grafik“ (HTML, CSS, JavaScript, kein Build-Schritt).
-Überblick und Befehle stehen in `README.md`.
+## Aufgabe dieser Repo
+
+Diese Repo ist eine Kopie von `art-portfolio`, der Portfolio-Website „Malerei und Grafik“ von Christiane Pönisch. Sie dient als **Ideenquelle**: Hier entstehen Entwürfe für Gestaltung, Animation und Aufbau. Gute Ideen werden später in `art-portfolio` umgesetzt.
+
+| | Playground (diese Repo) | Haupt-Repo |
+| --- | --- | --- |
+| Ordner | `Art-Portfolio-playground` | `../Art-Portfolio` |
+| GitHub | `mapoenisch/art-portfolio-playground` | `mapoenisch/art-portfolio` |
+| Git-Remote in diesem Ordner | `origin` | `live` |
+| Zweck | ausprobieren, vergleichen, verwerfen | die echte Website |
+
+**Von hier wird nichts zu Cloudflare deployed.** Entwürfe werden nur lokal angesehen. Veröffentlichung, SEO, Domain, Rechtstexte und Go-live gehören in `art-portfolio`. `go-live-checkliste.md`, `robots.txt`, `sitemap.xml` und die Domain-Angaben hier sind Reste der Kopie und werden nicht gepflegt.
+
+## Git
+
+- Nur nach `origin` pushen. `live` ist die Haupt-Repo und dient hier nur zum Lesen (`git fetch live`). Achtung: Der lokale Branch `main` ist mit `live/main` verknüpft, deshalb beim Push das Ziel immer ausschreiben: `git push origin <branch>`.
+- Pull Requests mit `--repo mapoenisch/art-portfolio-playground` anlegen.
+- Je Idee ein eigener Branch.
+
+## Mit Ideen arbeiten
+
+- Freies Ausprobieren ist erwünscht: Layout, Schrift, Farben, Übergänge und Bibliotheken dürfen vom Stand der Haupt-Repo abweichen.
+- Eine Idee entweder direkt in `site/` umsetzen oder, wenn sie eigenständig neben der Seite stehen soll, in einem Ordner `entwurf-<name>/` (Beispiel: `entwurf-rundgang/`).
+- In `art-portfolio` nur auf ausdrücklichen Auftrag von Marc etwas ändern. Eine Idee dort neu einbauen und an den aktuellen Stand anpassen, keine ganzen Branches oder Dateien übernehmen: Beide Repos entwickeln sich getrennt.
+- Bei der Übergabe einer Idee nennen: was sie bewirkt, welche Dateien betroffen sind, welche Bibliotheken sie braucht und was noch offen ist.
+
+## Ansehen
+
+Statisches HTML, CSS und JavaScript, kein Build-Schritt:
 
 ```bash
 python3 -m http.server -d site 8000
 ```
 
-**Die Regeln unten (SEO-Checkliste) gelten erst, wenn der Designentwurf fertig ist und die Seite für den Deploy vorbereitet wird.** Vorher nicht umsetzen und Designarbeit nicht daran ausrichten.
-Sie betreffen `site/`, `scripts/` und `portfolio.config.json`.
-Ziel: Google und andere Suchmaschinen können die Inhalte gut auslesen.
+Aufbau, Bildoptimierung und Gestaltungsdetails stehen in `README.md`.
 
-## SEO-Workflow bei der Deploy-Vorbereitung
+## Regeln, die auch für Entwürfe gelten
 
-Ziel ist die Auffindbarkeit für „Christiane Pönisch“/„Christiane Poenisch“, die Werkgruppen und Suchanfragen zu Malerei und Druckgrafik in Google, Google Bilder und KI-Suchmaschinen (ChatGPT Search, Bing/Copilot und Perplexity). Ausgangsmarkt ist der deutschsprachige Suchraum.
-
-- Den Einstieg über `seo:seo` (SEO Optimizer) nutzen, falls der Plugin-Skill verfügbar ist. `seo:seo-audit` prüft das HTML der Startseite und der statischen Galerie; `seo:technical-seo` prüft die Veröffentlichungseinstellungen; `seo:ai-search-seo` die Auffindbarkeit und zitierfähigen Künstlerinnen- und Werkdaten. Bei Bedarf `seo:meta-tags` und `seo:schema-markup` für konkrete Änderungen einsetzen.
-- Die Prüfergebnisse, Prioritäten und Freigabeaufgaben in `go-live-checkliste.md` pflegen. Die statische Galerie nach Änderungen an `werke.js` mit `python3 scripts/galerie_fallback.py --check` prüfen. Änderungen an ihrer Ausgabe gehören in den Generator `scripts/galerie_fallback.py`.
-- Die Sichtbarkeit der Startseite und der statischen Galerie nach der inhaltlichen Freigabe gemeinsam prüfen: Indexierbarkeit, selbstreferenzierende Canonicals, Sitemap, dauerhaft auffindbarer HTML-Link zur Galerie, aussagekräftige Werkbeschriftungen und Alternativtexte. Die Künstlerin bestätigt Biografie, Werkdaten und offizielle Profile.
-- Nach Veröffentlichung Google Search Console und Bing Webmaster Tools verifizieren, Sitemap und URL-Prüfung nutzen und die monatliche Suche nach Name, Werkgruppen und KI-Antworten dokumentieren. Zugriff für Suchcrawler in `robots.txt` und Cloudflare prüfen.
-
-## Feste Grundsätze
-
-- Nichts erfinden: Titel, Jahre, Technik, Biografie, E-Mail, Social-Profile und Domain kommen von Marc bzw. der Künstlerin. Fehlt etwas, bleibt `[[PLATZHALTER: …]]` stehen und wird unter `offene_punkte` in `portfolio.config.json` geführt.
-- `<meta name="robots" content="noindex">` bleibt, solange Platzhalter auf der Seite stehen.
-- Sichtbarer Text und `<title>`: **Pönisch**. URLs, Dateinamen, E-Mail-Adressen: **poenisch**.
+- **Nichts erfinden:** Titel, Jahre, Technik, Maße, Biografie und Kontaktdaten kommen von Marc bzw. der Künstlerin. Für die Inhalte ist `art-portfolio` maßgeblich, der Stand hier kann veraltet sein. Fehlt etwas, `[[PLATZHALTER: …]]` setzen.
+- `<meta name="robots" content="noindex">` bleibt dauerhaft auf jeder Seite, auch in neuen Entwürfen.
 - Die E-Mail-Adresse bleibt verschleiert (Nutzername und Domain getrennt, siehe `site/kontakt.js`).
+- Sichtbarer Text: **Pönisch**. URLs und Dateinamen: **poenisch**.
+- Werke immer unbeschnitten in der Großansicht zeigen. Beschriftung: „Nummer · Titel, Jahr“ und „Breite x Höhe · Technik“.
+- Bilddateien und Werknummern unverändert lassen (`Nummer-Titel-Jahr`, z. B. `1-Paar-1999.webp`), damit sich Ideen leicht übertragen lassen.
+- Tastaturbedienung und `prefers-reduced-motion` bei jeder Animation mitdenken.
 
-## Projektstruktur
+## Technische Stolperstellen
 
-- `site/` ist das einzige Web-Root. Alles Öffentliche liegt dort: die Seiten `index.html` (nicht scrollbar), `arbeiten.html`, `ueber-mich.html`, `kontakt.html`, die Skripte `seite.js`, `lupe.js`, `arbeiten.js`, `ueber-mich.js`, `kontakt.js`, dazu `werke.js`, `stil.css`, `galerie-ohne-js.html`, `bilder/`, `robots.txt`, `sitemap.xml`. Die statische Ersatzgalerie nach Werkdatenänderungen mit `python3 scripts/galerie_fallback.py` aktualisieren.
-- `portfolio.config.json`, `scripts/` und `rohfotos/` bleiben außerhalb von `site/`.
-- `rohfotos/` steht in `.gitignore`.
-
-## `site/index.html`
-
-- `<html lang="de">`.
-- `<title>`: Name mit ö plus Tätigkeit, z. B. `Christiane Pönisch – Malerei und Grafik`.
-- Meta-Description mit 140–160 Zeichen: wer sie ist und was man auf der Seite sieht.
-- `<link rel="canonical">` auf die endgültige Domain.
-- Open Graph: `og:title`, `og:description`, `og:image` (repräsentatives Bild aus `bilder/`), `og:url`.
-- JSON-LD im `<head>`: `@type: "Person"`, `"name"` mit ö, `"alternateName"` mit oe, `"sameAs"` mit den Social-Profilen.
-- `<h1>` „Malerei und Grafik“ und der Name „Christiane Pönisch“ in der Kopfzeile stehen fest im HTML. Die Kontaktadresse wird aus getrennten Angaben im HTML zusammengesetzt.
-- Canonical, `og:url` und `og:image` erst eintragen, wenn die Domain feststeht.
-
-## JavaScript
-
+- Der Abschnitt „Arbeiten“ steht in `site/index.html` und `site/arbeiten.html`; Änderungen daran in beiden Dateien vornehmen.
 - Alle Skripte mit `defer` laden, `werke.js` und `seite.js` vor `lupe.js` und dem Seitenskript.
-- Galerie mit semantischem HTML rendern (`<figure>`, `<img>`, `<figcaption>`, bei Bedarf `<article>`), keine verschachtelten `<div>`-Konstrukte.
-- Werktitel, Jahre und Kurzbeschreibungen stehen als lesbarer Text im DOM, nicht nur in Grafiken oder hinter mehreren Klicks.
-
-## Bilder und `scripts/`
-
-- Dateinamen (Vorgabe von Marc, 23.12.2026): `Nummer-Titel-Jahr`, z. B. `1-Paar-1999.webp`, ohne Angaben `5-ohne-Titel-u-Jahr.webp`. Gleicher Name in `site/bilder/`, `site/bilder/vorschau/` und `rohfotos/`.
-- Nummern lückenlos und spaltenweise nach Position (dreispaltige Ansicht): Hochdruck, Tiefdruck, Stillleben, Portrait, Selbstportraits.
-- Beschriftung überall: „Nummer · Titel, Jahr“ und „Breite x Höhe · Technik“, ohne „Hochdruck“/„Tiefdruck“ und „Handabzug“.
-- Format WebP (oder AVIF), Detailansicht maximal ca. 1600–2000 px, dazu kleinere Vorschaubilder für die Übersicht.
-- Jedes `<img>` hat:
-  - `alt` mit kurzer Beschreibung, möglichst mit Werktitel und Name,
-  - `width` und `height`,
-  - `loading="lazy"` unterhalb des Startbereichs, **nicht** beim ersten Hauptbild.
-
-## Pflichtdateien in `site/`
-
-Anlegen, sobald die Domain feststeht (`DOMAIN` ersetzen, `lastmod` auf das Änderungsdatum setzen).
-
-`site/robots.txt`:
-
-```text
-User-agent: *
-Allow: /
-Sitemap: https://DOMAIN/sitemap.xml
-```
-
-`site/sitemap.xml`:
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://DOMAIN/</loc>
-    <lastmod>JJJJ-MM-TT</lastmod>
-  </url>
-</urlset>
-```
-
-## Prüfung vor dem Upload
-
-- Umlaute: ö im sichtbaren Text und `<title>`, oe in URLs, Dateinamen, E-Mail.
-- Lighthouse (Chrome/Edge, `F12` → „Lighthouse“): Performance, Accessibility, Best Practices, SEO jeweils 90–100.
-- Keine Platzhalter mehr, dann `noindex` entfernen.
-- Anbieterkennzeichnung nach § 18 MStV und ggf. § 5 DDG sowie Datenschutzhinweise zur tatsächlichen Datenverarbeitung vor Veröffentlichung klären und im Footer leicht erreichbar machen.
-
-## Stand der Umsetzung (23.12.2026)
-
-- Die Website besteht aus einer nicht scrollbaren Startseite und den Unterseiten „Arbeiten“, „Über Mich“ und „Kontakt“.
-- Die Domain `christiane-poenisch.de` ist in den Metadaten, `robots.txt` und `sitemap.xml` eingetragen. Social-Profile fehlen noch für `sameAs`.
-- 58 Werke sind durchnummeriert: Hochdruck 1–15, Tiefdruck 16–32, Stillleben 33–46, Portrait 47–55, Selbstportraits 56–58.
-- Nr. 5 und 15 (Hochdruck, ohne Titel u. Jahr) sind neu; ihre Maße sind geschätzt (ca. 60 x 90 cm).
-- Die bestätigte Technik der Malerei ist Öl auf Papier. Die Werkbeschriftung verwendet „ohne Titel u. Jahr“. Die Maße sind geschätzt und mit „ca.“ eingetragen (Quelle: `docs/Geschätzte Maße - Malerei B x H.md`); die Bestätigung durch die Künstlerin steht aus.
-- Das Startseiten-Zitat von Andy Warhol ist unter der Hauptüberschrift eingebunden.
-- „Über Mich“ enthält den Text nach der handschriftlichen Vorlage der Künstlerin, das Atelierfoto und drei Selbstportraits (Hochdruck, 2021, geschätzt ca. 35 x 50 cm; Rohfotos in `rohfotos/Druck/Hochdruck/Selbstportrait/`).
-- Noch offen sind die konkrete Tiefdruck-Technik für Nr. 20, 21 und 23, einzelne Rückfragen zu den Werkdaten (Nr. 2, 10, 12, 25), die Bestätigung der geschätzten Maße, die Bestätigung des Über-Mich-Textes, die Rechtstexte und die abschließende Prüfung vor der Veröffentlichung. `noindex` bleibt bis dahin gesetzt.
+- `site/galerie-ohne-js.html` wird erzeugt: nach Änderungen an `werke.js` `python3 scripts/galerie_fallback.py` ausführen, Änderungen an der Ausgabe im Skript vornehmen.
+- `rohfotos/` liegt nur lokal (in `.gitignore`) und bleibt außerhalb von `site/`.
