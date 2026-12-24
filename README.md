@@ -6,7 +6,8 @@ Portfolio-Website „Malerei und Grafik“. Statisches HTML, CSS und JavaScript 
 
 | Pfad | Inhalt |
 | --- | --- |
-| `site/` | die Website (Seiten `index.html`, `arbeiten.html`, `ueber-mich.html`, `kontakt.html`; Skripte `seite.js` für das Menü, `lupe.js` für die Großansicht, `arbeiten.js`, `ueber-mich.js`; Werkdaten in `werke.js`; `stil.css`, `galerie-ohne-js.html`, `bilder/`) |
+| `site/` | die Website (Seiten `index.html`, `arbeiten.html`, `ueber-mich.html`, `kontakt.html`; Skripte `seite.js` für das Menü, `lupe.js` für die Großansicht, `arbeiten.js`, `ueber-mich.js`, `uebergang.js` für den Übergang von der Startseite zu den Arbeiten mit GSAP aus `gsap/`; Werkdaten in `werke.js`; `stil.css`, `galerie-ohne-js.html`, `bilder/`) |
+| `entwurf-rundgang/` | zweiter Entwurf neben `site/`: 3D-Rundgang nach dem MotionSites-Design „Zestwell“. Nutzt Bilder und `werke.js` aus `site/`, deshalb vom Projektordner aus starten: `python3 -m http.server 8790`, dann `http://127.0.0.1:8790/entwurf-rundgang/`. three.js und Schriften kommen derzeit von externen Servern. |
 | `portfolio.config.json` | alle Antworten, Werkgruppen, offene Punkte und die Zuordnung Bildnummer → Originalfoto |
 | `scripts/` | Bildoptimierung und Erzeugen der statischen Ersatzgalerie |
 | `rohfotos/` | Originalfotos, nur lokal (nicht in Git, **separat sichern**) |
@@ -46,7 +47,7 @@ Titel, Jahr, Maße, Technik und motivbezogene Alternativtexte stehen in `site/we
 ## Gestaltung
 
 - Schrift: lokal eingebundene Source Serif 4 für Überschriften, serifenlose Systemschrift für die übrigen Texte.
-- Die Startseite füllt genau eine Bildschirmhöhe und scrollt nicht (Ausnahme: weniger als 440 px Höhe).
+- Die Startseite füllt genau eine Bildschirmhöhe und liegt als Blatt über den Arbeiten. Ein Scrollen löst den Übergang aus; er dauert immer 1,1 Sekunden (`DAUER` in `site/uebergang.js`); das Tempo bestimmt `KURVE`. Passt der Text nicht auf den Bildschirm, stehen beide Teile normal untereinander.
 - Nummern laufen je Gruppe spaltenweise von oben nach unten, bezogen auf die dreispaltige Ansicht.
 - Beschriftung: „Nummer · Titel, Jahr“, darunter „Breite x Höhe · Technik“.
 - Werklisten: drei Spalten ab 900 px nutzbarer Breite, zwei ab 540 px, darunter eine. Mobiles Menü bis 760 px.
