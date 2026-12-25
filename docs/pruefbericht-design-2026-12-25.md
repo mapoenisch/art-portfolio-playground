@@ -4,7 +4,7 @@ Stand der Prüfung: 25.12.2026, `main` nach Pull Request 3. Punktzahlen, Befunde
 
 ## Nachtrag: Stand der Korrekturen
 
-Auf dem Branch `fix/pruefbefunde-p1-p2` sind alle P1- und P2-Befunde behoben, außer Nr. 13. Nr. 13 (Kontakt) ist auf Marcs Wunsch zurückgestellt. Die P3-Befunde 16 bis 23 sind offen.
+Alle Befunde sind behoben, außer Nr. 13 (Kontakt, zurückgestellt) und Nr. 23 (Startfoto, bleibt auf Marcs Wunsch wie es war). P1 und P2 kamen mit Pull Request 4 in `main`, die P3-Befunde 16 bis 22 liegen auf dem Branch `fix/pruefbefunde-p3`.
 
 | Nr. | Umsetzung | Nachtest |
 | --- | --- | --- |
@@ -22,6 +22,14 @@ Auf dem Branch `fix/pruefbefunde-p1-p2` sind alle P1- und P2-Befunde behoben, au
 | 12 | Durchgehend „Arbeiten“, „Alle Werke ansehen“ im Rundgang entfernt | geprüft |
 | 14 | Fokusrahmen im Rundgang in `#79523a` | Farbe geprüft |
 | 15 | Bei reduzierter Bewegung 140 ms Überblendung statt hartem Wechsel | geprüft |
+| 16 | „Kein Werk zu … gefunden“ mit Knopf „Suche zurücksetzen“ | danach wieder alle 58 Werke |
+| 17 | Überall „Zu diesem Werk schreiben“ | geprüft |
+| 18 | Klickflächen von Umschalter, Gruppen und Filtern mindestens 44 px hoch, Aussehen am Desktop gleich | gemessen |
+| 19 | Filterleiste bleibt am Handy oben, nach einem Wechsel beginnt die Auswahl beim ersten Werk | bei 390 × 844 geprüft |
+| 20 | Umschalter und Hauptknopf geben beim Drücken nach | am Umschalter gemessen |
+| 21 | Regeln der alten Galerie aus `stil.css` entfernt | 7 weitere Seiten in 2 Größen ohne abweichenden Bildpunkt |
+| 22 | Schutzabstand für Aussparungen auf allen Seiten | im Rundgang hoch und quer simuliert |
+| 23 | Nicht umgesetzt: Marc behält die langsame Einfärbung über 10 Sekunden bei | entfällt |
 
 **Schweregrade:** P1 = vor der Übernahme beheben · P2 = im nächsten Durchgang · P3 = Feinschliff. P0 (Seite unbenutzbar) kam nicht vor.
 

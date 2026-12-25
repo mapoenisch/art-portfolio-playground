@@ -25,9 +25,22 @@ history.scrollRestoration = 'manual';
 
 $('#filter').append(...['Alle', ...gruppen].map(g => {
   const b = Object.assign(document.createElement('button'), { type: 'button', textContent: g });
-  b.onclick = () => { filter = g; zeichne(); merkeFilter(); };
+  b.onclick = () => { filter = g; zeichne(); merkeFilter(); zumAnfang(); };
   return b;
 }));
+
+// Am Handy klebt die Filterleiste oben: Nach einem Wechsel beginnt die neue Auswahl wieder beim ersten Werk.
+function zumAnfang() {
+  const oben = $('#treffer').getBoundingClientRect().top - $('#filter').offsetHeight;
+  if(oben < 0) scrollBy({ top: oben, behavior: 'instant' });
+}
+$('#suche-leeren').onclick = () => {
+  filter = 'Alle';
+  suchfeld.value = '';
+  zeichne();
+  merkeFilter();
+  $('#liste-titel').focus();
+};
 
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function zeichne() {
@@ -40,7 +53,8 @@ function zeichne() {
   const gefunden = alleWerke.filter(w => (filter === 'Alle' || gruppeVon(w) === filter)
     && (!frage || norm([w.id, w.titel || 'ohne Titel', w.jahr, w.technik, w.gruppe, gruppeVon(w), w.motiv].join(' ')).includes(frage)));
   $('#treffer').textContent = gefunden.length ? `${gefunden.length} ${gefunden.length === 1 ? 'Werk' : 'Werke'}${frage ? ` zu „${suchfeld.value.trim()}“` : ''}`
-    : 'Kein Werk gefunden. Bitte einen anderen Begriff oder eine andere Werkgruppe versuchen.';
+    : `Kein Werk zu „${suchfeld.value.trim()}“ gefunden.`;
+  $('#suche-leeren').hidden = gefunden.length > 0;
   $('#karten').replaceChildren(...gefunden.map(karte));
 }
 
