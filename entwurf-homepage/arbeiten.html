@@ -38,10 +38,11 @@
 </nav>
 </header>
 <main id="inhalt" tabindex="-1">
+<div class="wrap"><p id="meldung" class="meldung" role="status"></p></div>
 <section id="liste" aria-labelledby="liste-titel">
 <div class="wrap">
 <div class="listenkopf">
-<h1 id="liste-titel" class="seitentitel" tabindex="-1">Alle Arbeiten</h1>
+<h1 id="liste-titel" class="seitentitel" tabindex="-1">Arbeiten</h1>
 <div class="chips" id="filter" role="group" aria-label="Werkgruppe auswählen"></div>
 </div>
 <p id="treffer" class="treffer" role="status">58 Werke</p>
@@ -120,13 +121,14 @@
 </div>
 <div class="textspalte spaeter">
 <h2 id="werk-titel" tabindex="-1"></h2>
+<p id="werk-ansage" class="nur-lesbar" role="status"></p>
 <p class="kuenstlerin">Christiane Pönisch</p>
 <dl id="werk-daten"></dl>
 <div class="handlung">
 <div class="blaettern"><button id="werk-vor" type="button" aria-label="Vorheriges Werk"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><button id="werk-nach" type="button" aria-label="Nächstes Werk"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
 <a id="werk-anfrage" class="knopf" href="kontakt.html">Zu diesem Werk schreiben</a>
 </div>
-<a id="werk-zurueck" class="zurueck" href="#"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Alle Arbeiten</a>
+<a id="werk-zurueck" class="zurueck" href="#"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Zurück zu den Arbeiten</a>
 </div>
 </div>
 <div class="band spaeter"><div class="wrap">
@@ -139,6 +141,8 @@
 <noscript><p class="wrap ohnejs"><a href="alle-werke.html">Alle Werke in der einfachen Galerie ansehen</a></p></noscript>
 <dialog id="grossansicht" aria-label="Werk vergrößert">
 <button type="button" class="zu" aria-label="Schließen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<div id="gross-flaeche" tabindex="0"></div>
+<div id="gross-flaeche" tabindex="0" role="group" aria-label="Werkbild"></div>
+<div class="gross-stand"><p id="gross-meldung" role="status"></p><button id="gross-neu" type="button" hidden>Erneut versuchen</button></div>
+<button id="gross-zoom" class="gross-zoom" type="button">Vergrößern</button>
 </dialog>
 </body></html>

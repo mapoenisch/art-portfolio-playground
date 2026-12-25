@@ -1,4 +1,4 @@
-import { $, alleWerke, gruppeVon, gruppen, karte, werkAusAdresse, fuelleWerk, fliege, verbinde, seitentitel } from './werkseite.js';
+import { $, alleWerke, gruppeVon, gruppen, karte, werkAusAdresse, fuelleWerk, fliege, verbinde, seitentitel, wechsleAdresse } from './werkseite.js';
 
 const liste = $('#liste'), werkSeite = $('#werk'), suchfeld = $('#suche');
 let filter = 'Alle', stand, listenPosition = 0;
@@ -71,14 +71,12 @@ function zeige({ von } = {}) {
 }
 
 function gehe(hash, opt) {
-  const ziel = location.pathname + location.search + (hash === '#' ? '' : hash);
-  if(ziel !== location.pathname + location.search + location.hash) history.pushState(null, '', ziel);
-  zeige(opt);
+  if(wechsleAdresse(hash, opt?.sofort)) zeige(opt);
 }
 
 suchfeld.addEventListener('input', () => {
   if(suchfeld.value.trim()) filter = 'Alle';
-  if(!werkSeite.hidden) { listenPosition = 0; gehe('#'); } else zeichne();
+  if(!werkSeite.hidden) { listenPosition = 0; gehe('#', { sofort: true }); } else zeichne();
   merkeFilter();
 });
 $('.suche').onsubmit = e => {
@@ -94,5 +92,12 @@ document.querySelector('nav a[href="arbeiten.html"]').addEventListener('click', 
 });
 addEventListener('popstate', () => { leseFilter(); zeige(); });
 verbinde(gehe);
+// Der Rundgang leitet ohne 3D-Unterstützung hierher um und hinterlässt dafür eine Notiz.
+try {
+  if(sessionStorage.getItem('rundgang-ohne-3d')) {
+    sessionStorage.removeItem('rundgang-ohne-3d');
+    $('#meldung').textContent = 'Der Rundgang braucht 3D-Darstellung, die dieser Browser gerade nicht bietet. Hier finden Sie alle Arbeiten.';
+  }
+} catch { /* Speicher gesperrt: dann ohne Hinweis */ }
 zeichne();
 if(werkAusAdresse()) zeige();
