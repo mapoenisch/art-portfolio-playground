@@ -135,7 +135,7 @@ function zeigen(i, speichern = true) {
   const anfrage = document.createElement('a');
   anfrage.className = 'anfrage';
   anfrage.href = `kontakt.html?werk=${w.id}`;
-  anfrage.textContent = 'Zu diesem Werk anfragen';
+  anfrage.textContent = 'Zu diesem Werk schreiben';
   $('#daten').append(anfrage);
   $('#lupe-status').textContent = `${stand}. ${beschreibung(w)}`;
   detailLaden(w);
