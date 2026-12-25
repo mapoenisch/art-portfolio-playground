@@ -24,7 +24,7 @@ Diese Repo ist eine Kopie von `art-portfolio`, der Portfolio-Website „Malerei 
 ## Mit Ideen arbeiten
 
 - Freies Ausprobieren ist erwünscht: Layout, Schrift, Farben, Übergänge und Bibliotheken dürfen vom Stand der Haupt-Repo abweichen.
-- Es gibt genau einen Entwurf: `entwurf-homepage/` (Homepage mit 3D-Rundgang). Ideen direkt dort umsetzen. Einen weiteren Ordner `entwurf-<name>/` nur anlegen, wenn Marc es möchte.
+- Eine Idee entweder direkt in `site/` umsetzen oder, wenn sie eigenständig neben der Seite stehen soll, in einem Ordner `entwurf-<name>/` (Beispiel: `entwurf-rundgang/`).
 - In `art-portfolio` nur auf ausdrücklichen Auftrag von Marc etwas ändern. Eine Idee dort neu einbauen und an den aktuellen Stand anpassen, keine ganzen Branches oder Dateien übernehmen: Beide Repos entwickeln sich getrennt.
 - Bei der Übergabe einer Idee nennen: was sie bewirkt, welche Dateien betroffen sind, welche Bibliotheken sie braucht und was noch offen ist.
 
