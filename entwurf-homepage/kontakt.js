@@ -53,3 +53,21 @@ document.querySelectorAll('.mailadresse[data-name][data-domain]').forEach(mail =
   link.href = `mailto:${encodeURIComponent(name)}@${encodeURIComponent(domain)}${bezug ? `?subject=${encodeURIComponent(bezug)}` : ''}`;
   mail.replaceChildren(link);
 });
+
+// Für alle ohne eingerichtetes Mailprogramm. Ohne JavaScript bleibt der Knopf verborgen.
+const kopieren = document.querySelector('#adresse-kopieren');
+const mailLink = document.querySelector('.mailadresse a');
+if(kopieren && mailLink) {
+  const meldung = document.querySelector('#kopier-meldung');
+  kopieren.hidden = false;
+  kopieren.onclick = async () => {
+    meldung.textContent = '';
+    try {
+      await navigator.clipboard.writeText(mailLink.textContent);
+      meldung.textContent = 'E-Mail-Adresse kopiert.';
+    } catch {
+      getSelection().selectAllChildren(mailLink);
+      meldung.textContent = 'Kopieren hat nicht geklappt. Die Adresse ist jetzt markiert.';
+    }
+  };
+}

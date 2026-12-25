@@ -151,7 +151,7 @@ const lade = p => p.laedt ??= new Promise(fertig => {
     p.druck.material.needsUpdate = true;
     schmutzig = true;
     fertig();
-  }, undefined, fertig);
+  }, undefined, () => { p.laedt = undefined; fertig(); }); // nach einem Fehler darf das Bild erneut laden
 });
 // Lädt nur, was von hier aus zu sehen ist: nach vorn ein Viertel des Gangs, nach hinten ein paar Bilder.
 // Der Rest folgt beim Gehen. Das Ergebnis wartet auf die 14 nächsten Bilder.
@@ -162,6 +162,9 @@ function ladeUmgebung(t) {
     .filter(([, a]) => a > -1.7 && a < .6).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
   return Promise.all(nah.map(([p]) => lade(p)).slice(0, 14));
 }
+
+// Kommt das Netz zurück, füllen sich leere Rahmen von selbst.
+addEventListener('online', () => { if(bereitZumZeigen) ladeUmgebung(pose.th); });
 
 /* ---------- Kamera ---------- */
 
@@ -231,7 +234,7 @@ function trittZurueck() {
   versteckePille();
   hinweise(false);
   bildUrlSetzen(null);
-  geheZu(pose.th + D(), 950, { th: raus(4), yaw: raus(2) });
+  geheZu(pose.th + D(), 500, { th: raus(4), yaw: raus(2) });
 }
 function geheZu(winkel, ms, kurven = {}) {
   th = ziel = winkel;
@@ -376,9 +379,9 @@ function groesse() {
   kamera.aspect = innerWidth / innerHeight;
   kamera.fov = hochkant() ? 64 : 56;
   kamera.updateProjectionMatrix();
+  messeText(); // zuerst: zeigePille() weicht den gemessenen Leisten aus
   if(modus === 'fokus') { pose = fokusPose(fokusPlatz); setzeKamera(); kamera.updateMatrixWorld(); zeigePille(); }
   else if(modus === 'gehen') pose = gehPose(th);
-  messeText();
 }
 
 /* ---------- Bedienung im Raum ---------- */
