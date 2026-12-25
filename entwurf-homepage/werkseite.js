@@ -155,7 +155,15 @@ function pruefeZoom() {
   zoomKnopf.hidden = img.naturalWidth <= img.offsetWidth * 1.05;
   flaeche.classList.toggle('voll', zoomKnopf.hidden);
 }
-addEventListener('resize', pruefeZoom);
+addEventListener('resize', () => { messeFuss(); pruefeZoom(); });
+
+// Die Leiste unten ist je nach Text und Breite verschieden hoch; das Bild endet immer darüber.
+const fuss = gross?.querySelector('.gross-fuss');
+function messeFuss() {
+  if(!gross?.open) return;
+  flaeche.style.setProperty('--fuss', `${Math.ceil(Math.max(72, innerHeight - fuss.getBoundingClientRect().top)) + 12}px`);
+}
+if(fuss) new ResizeObserver(messeFuss).observe(fuss);
 
 function ladeGross(w, erneut = false) {
   clearTimeout(grossUhr);
@@ -176,7 +184,7 @@ function ladeGross(w, erneut = false) {
     grossMeldung.textContent = text;
     return true;
   };
-  img.onload = () => { if(fertig('')) { img.classList.remove('laedt'); pruefeZoom(); } };
+  img.onload = () => { if(fertig('')) { img.classList.remove('laedt'); messeFuss(); pruefeZoom(); messeFuss(); } };
   img.onerror = () => { if(fertig('Das Bild konnte nicht geladen werden.')) grossNeu.hidden = false; };
 }
 
