@@ -51,6 +51,8 @@ figcaption small,#daten small{display:block;font-size:.875rem;line-height:1.5;co
 .selbstportraits [data-werk] picture{overflow:hidden}
 #kontakt .kontakt-inhalt{overflow-wrap:anywhere;min-width:0}
 #kontakt p{margin-block:14px}
+.zusammen{white-space:nowrap}
+@media(min-width:761px){#kontakt .info{align-items:first baseline}}
 #kontakt .mailadresse{font-size:1.1875rem}
 .mailadresse a{text-decoration:underline;text-underline-offset:4px}
 footer{padding-block:54px calc(54px + env(safe-area-inset-bottom))}
@@ -226,14 +228,6 @@ h1{font-family:var(--schmal);font-size:clamp(2.25rem,1.35rem + 3.8vw,4.75rem);ma
 @media(max-width:480px){
 .hero img{object-position:50% center}
 }
-
-/* Der Platz für Filter und Galerie ist vor dem Start von JavaScript reserviert, damit nichts springt.
-   Startet die Galerie nicht, erscheint der Hinweis nach kurzer Zeit. */
-@media(scripting:enabled){
-}
-@keyframes hinweis{from{visibility:hidden}to{visibility:visible}}
-.uebersicht-link{margin-top:48px}
-.uebersicht-link a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 
 /* Suche in der Kopfzeile, auf allen Seiten gleich */
 .suche{display:flex;align-items:center;width:190px;height:36px;padding-left:14px;border:1px solid currentColor;border-radius:99px}
