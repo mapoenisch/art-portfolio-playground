@@ -45,9 +45,15 @@ const senkrecht = liste => verlauf(4, 256, x => { x.fillStyle = stufen(x.createL
 const strahl = liste => verlauf(256, 256, x => { x.fillStyle = stufen(x.createRadialGradient(128, 128, 0, 128, 128, 128), liste); x.fillRect(0, 0, 256, 256); });
 const flaeche = (b, h, opt) => new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial(opt));
 
-let HOLZ, HOLZ_AN, ecke, strahler;
+let HOLZ, HOLZ_AN, ecke, strahler, TINTE_FARBE = '#292623';
+
+function cssToken(name, fallback) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
 
 function baueRaum() {
+  const papierFarbe = cssToken('--papier', '#FFF9EC');
+  TINTE_FARBE = cssToken('--tinte', '#292623');
   HOLZ = new THREE.Color('#D3AA72');
   HOLZ_AN = new THREE.Color('#A8763C');
   ecke = new THREE.Vector3();
@@ -57,8 +63,8 @@ function baueRaum() {
   // Nach einem Aussetzer der Grafik (z. B. Ruhezustand) den Raum von selbst wieder zeichnen.
   canvas.addEventListener('webglcontextrestored', () => { schmutzig = true; });
   szene = new THREE.Scene();
-  szene.background = new THREE.Color('#FFF9EC');
-  szene.fog = new THREE.Fog('#FFF9EC', 10, 46);
+  szene.background = new THREE.Color(papierFarbe);
+  szene.fog = new THREE.Fog(papierFarbe, 10, 46);
   kamera = new THREE.PerspectiveCamera(56, 1, .05, 100);
 
   const wand = (radius, teile, seite, farben) => {
@@ -131,7 +137,7 @@ const passend = (x, text, stil, groesse, familie, max) => {
   return text;
 };
 const schildFlaeche = w => textflaeche(1024, 220, 1.5, x => {
-  x.fillStyle = '#292623';
+  x.fillStyle = TINTE_FARBE;
   x.fillText(passend(x, zeile1(w), '500', 64, 'Newsreader', 1010), 2, 84);
   x.globalAlpha = .8;
   x.fillText(passend(x, zeile2(w), '400', 38, '"DM Mono"', 1010), 2, 152);
@@ -199,11 +205,23 @@ function gleite(nach, { ms = 950, kurven = {}, danach }) {
   schmutzig = true;
 }
 
+function bildUrlSetzen(id = null) {
+  if(!werkSeite.hidden) return;
+  const basis = `${location.pathname}${location.search}`;
+  if(id) {
+    const zielHash = `#bild-${id}`;
+    if(location.hash !== zielHash) history.replaceState(null, '', `${basis}${zielHash}`);
+  } else if(location.hash.startsWith('#bild-')) {
+    history.replaceState(null, '', basis);
+  }
+}
+
 function trittHeran(p, ms = 950, kurve = raus(4)) {
   lade(p);
   fokusPlatz = p;
   hebe(null);
   hinweise(true);
+  bildUrlSetzen(p.werk.id);
   gleite(fokusPose(p), { ms, kurven: { th: kurve, yaw: raus(2) }, danach: () => { modus = 'fokus'; zeigePille(); } });
   standort();
 }
@@ -212,6 +230,7 @@ function trittZurueck() {
   fokusPlatz = null;
   versteckePille();
   hinweise(false);
+  bildUrlSetzen(null);
   geheZu(pose.th + D(), 950, { th: raus(4), yaw: raus(2) });
 }
 function geheZu(winkel, ms, kurven = {}) {
@@ -226,6 +245,8 @@ function geheZurGruppe(name) {
   if(hochkant()) return trittHeran(p, 950 + Math.abs(naechsterWinkel(p.winkel, pose.th) - pose.th) * 550, sanft);
   fokusPlatz = null;
   hinweise(false);
+  bildUrlSetzen(null);
+  if(document.activeElement?.closest('#raeume')) $('#inhalt').focus({ preventScroll: true });
   const w = naechsterWinkel(p.winkel + D(), pose.th);
   geheZu(w, 900 + Math.abs(w - pose.th) * 550, { th: sanft });
 }
@@ -245,11 +266,11 @@ function schritt(d) {
 
 // Vor einem Bild steht kurz, wie es weitergeht; beim Gehen bleibt der Raum frei von Text.
 function hinweise(nah) {
-  const tasten = document.documentElement.classList.contains('tastatur-bedienung'), tippen = beruehrung.matches;
-  // Liegt der Fokus auf einem anderen Knopf oder Link, löst Enter diesen aus und nicht das Werk.
-  const knopf = document.activeElement.closest('a, button, input');
-  $('#hinweis1').textContent = !nah ? '' : tasten ? (knopf && knopf !== pille ? 'Mit Tab zu „Werk öffnen“' : 'Enter öffnet das Werk') : tippen ? 'Antippen öffnet das Werk' : 'Nochmal klicken öffnet das Werk';
-  $('#hinweis2').textContent = !nah ? '' : tasten ? 'Esc: zurück' : tippen ? 'Daneben tippen: zurück' : 'Esc oder daneben klicken: zurück';
+  const tasten = document.documentElement.classList.contains('tastatur-bedienung');
+  const tippen = beruehrung.matches || klein.matches || matchMedia('(pointer: coarse)').matches;
+  const knopf = document.activeElement?.closest('a, button, input');
+  $('#hinweis1').textContent = !nah ? '' : tasten ? (knopf && !aktionen.contains(knopf) ? 'Mit Tab zu „Werk öffnen“' : 'Enter öffnet das Werk') : tippen ? 'Antippen oder „Werk öffnen“' : 'Bild anklicken oder „Werk öffnen“';
+  $('#hinweis2').textContent = !nah ? '' : tasten ? 'Esc: zurück' : tippen ? '„Zurück“ oder daneben tippen' : 'Esc oder „Zurück“';
   document.body.classList.toggle('vor-bild', nah);
   messeText();
 }
@@ -257,7 +278,7 @@ function hinweise(nah) {
 // Schilder blenden aus, bevor sie hinter Überschrift, Gruppenleiste oder Knöpfe geraten.
 let belegt = [];
 function messeText() {
-  belegt = ['.titelblock', '.umschalter', '.pfeile'].map(s => $(s).getBoundingClientRect()).filter(r => r.width && r.height);
+  belegt = ['.titelblock', '.raeume', '.gui .umschalter', '.pfeile', '.gui .recht'].map(s => $(s)?.getBoundingClientRect()).filter(r => r && r.width && r.height);
   schmutzig = true;
 }
 function blendeSchilder() {
@@ -305,7 +326,7 @@ function standort() {
     if(a < min) { min = a; nah = p; }
   }
   const g = gruppeVon((fokusPlatz || nah).werk);
-  const text = fokusPlatz ? zeile1(fokusPlatz.werk) : g;
+  const text = fokusPlatz ? zeile1(fokusPlatz.werk) : `${g} · ${zeile1(nah.werk)}`;
   if($('#standort').textContent !== text) $('#standort').textContent = text;
   if(g === letzteGruppe) return;
   letzteGruppe = g;
@@ -380,23 +401,24 @@ function rechteck(p) {
   return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
 }
 
-const pille = $('#oeffnen');
+const aktionen = $('#nah-aktionen'), pille = $('#oeffnen'), zurueckBtn = $('#nah-zurueck');
 const beruehrung = matchMedia('(hover: none)');
-const setzePille = (x, y) => { pille.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; };
 function zeigePille() {
-  const tasten = document.documentElement.classList.contains('tastatur-bedienung');
-  if(!(klein.matches || beruehrung.matches || tasten) || modus !== 'fokus' || !werkSeite.hidden) return;
+  if(modus !== 'fokus' || !werkSeite.hidden || !fokusPlatz) return;
   setzeKamera();
-  // Unter dem Schild, damit weder das Bild noch die Signatur verdeckt ist.
-  const r = rechteck(fokusPlatz), mitte = r.left + r.width / 2, halb = pille.offsetWidth / 2;
+  // Dauerhaft unter dem Schild auf Desktop und Mobil, ohne Bild oder Fußleiste zu verdecken.
+  const r = rechteck(fokusPlatz), breite = aktionen.offsetWidth || 220, hoehe = aktionen.offsetHeight || 44;
+  const rand = Math.max(16, (innerWidth - Math.min(innerWidth, 1320)) / 2 + 20);
+  const mitte = Math.max(rand + breite / 2, Math.min(innerWidth - rand - breite / 2, r.left + r.width / 2));
   const schildUnten = (1 - ecke.set(0, -.1, 0).applyMatrix4(fokusPlatz.schild.matrixWorld).project(kamera).y) / 2 * innerHeight;
-  const grenze = Math.min(innerHeight, ...belegt.filter(b => mitte - halb < b.right && mitte + halb > b.left).map(b => b.top));
-  setzePille(mitte, Math.min(schildUnten + 10, grenze - pille.offsetHeight - 6) + pille.offsetHeight / 2);
-  pille.classList.add('an', 'fest');
+  const grenze = Math.min(innerHeight, ...belegt.filter(b => mitte - breite / 2 < b.right && mitte + breite / 2 > b.left).map(b => b.top));
+  const oben = Math.max(80, Math.min(schildUnten + 12, grenze - hoehe - 8));
+  aktionen.style.transform = `translate(${mitte}px, ${oben}px) translate(-50%, 0)`;
+  aktionen.classList.add('an');
 }
 function versteckePille() {
-  if(document.activeElement === pille) $('#inhalt').focus({ preventScroll: true });
-  pille.classList.remove('an', 'fest');
+  if(aktionen.contains(document.activeElement)) $('#inhalt').focus({ preventScroll: true });
+  aktionen.classList.remove('an');
 }
 
 function oeffnePlatz(p) {
@@ -404,6 +426,7 @@ function oeffnePlatz(p) {
   gehe(`#werk-${p.werk.id}`, { von: rechteck(p) });
 }
 pille.onclick = () => fokusPlatz && oeffnePlatz(fokusPlatz);
+zurueckBtn.onclick = () => trittZurueck();
 
 let zug = null;
 raumEl.addEventListener('pointerdown', e => {
@@ -437,12 +460,8 @@ raumEl.addEventListener('pointermove', e => {
   const p = trefferBei(e.clientX, e.clientY);
   raumEl.classList.toggle('ueber-bild', !!p);
   hebe(p);
-  const an = modus === 'fokus' && p === fokusPlatz;
-  if(pille.classList.contains('fest')) return;
-  if(an) setzePille(e.clientX, e.clientY);
-  pille.classList.toggle('an', an);
 });
-raumEl.addEventListener('pointerleave', () => { hebe(null); if(!pille.classList.contains('fest')) versteckePille(); });
+raumEl.addEventListener('pointerleave', () => { hebe(null); });
 const loslassen = e => {
   if(!zug || !e.isPrimary) return;
   if(e.pointerType === 'touch') hebe(null);
@@ -452,6 +471,7 @@ const loslassen = e => {
   if(!klick || !bereitZumZeigen) return;
   const p = trefferBei(e.clientX, e.clientY);
   if(p && p === fokusPlatz) oeffnePlatz(p);
+  else if(fokusPlatz) trittZurueck();
   else if(p) { versteckePille(); trittHeran(p); }
   else trittZurueck();
 };
@@ -474,8 +494,7 @@ $('#zurueck').onclick = () => schritt(-1);
 
 addEventListener('keydown', e => {
   if(!werkSeite.hidden || !bereitZumZeigen || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
-  // Ab der ersten Taste steht „Werk öffnen“ auch am großen Bildschirm da und ist mit Tab erreichbar.
-  if(modus === 'fokus' && !pille.classList.contains('fest')) { zeigePille(); hinweise(true); }
+  if($('#menu').getAttribute('aria-expanded') === 'true') return;
   if(e.key === 'Escape') trittZurueck();
   if(e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); schritt(1); }
   if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); schritt(-1); }
@@ -514,7 +533,7 @@ function zeige({ von } = {}) {
     if(!warOffen) $('#werk-titel').focus({ preventScroll: true });
   } else if(warOffen) {
     werkSeite.classList.add('geht');
-    seitenUhr = setTimeout(() => { werkSeite.hidden = true; werkSeite.classList.remove('geht'); zeigePille(); }, ruhig.matches ? 140 : 200);
+    seitenUhr = setTimeout(() => { werkSeite.hidden = true; werkSeite.classList.remove('geht'); zeigePille(); bildUrlSetzen(fokusPlatz?.werk.id || null); }, ruhig.matches ? 140 : 200);
     $('#inhalt').focus({ preventScroll: true });
     // Zurück im Raum steht man vor dem zuletzt gezeigten Werk.
     const p = platzVon(offenesWerk);
@@ -527,7 +546,17 @@ function zeige({ von } = {}) {
   }
   offenesWerk = w || null;
 }
-addEventListener('popstate', () => zeige());
+addEventListener('popstate', () => {
+  zeige();
+  if(!bereitZumZeigen || werkAusAdresse()) return;
+  const b = werkAusAdresse('bild');
+  if(b) {
+    const p = platzVon(b);
+    if(fokusPlatz !== p) trittHeran(p);
+  } else if(fokusPlatz) {
+    trittZurueck();
+  }
+});
 verbinde(gehe);
 $('#werk-raum').addEventListener('click', e => { e.preventDefault(); gehe('#'); });
 // „Rundgang“ in Menü und Umschalter schließt die Detailseite, statt neu zu laden.
@@ -561,11 +590,8 @@ async function start() {
     return;
   }
   // „Im Raum ansehen“ kommt mit #bild-7 und beginnt direkt vor diesem Werk.
-  const start = werkAusAdresse('bild');
-  if(start) {
-    history.replaceState(null, '', location.pathname);
-    fokusPlatz = platzVon(start);
-  }
+  const startBild = werkAusAdresse('bild');
+  if(startBild) fokusPlatz = platzVon(startBild);
   const platz = offenesWerk ? platzVon(offenesWerk) : fokusPlatz;
   if(platz) th = ziel = platz.winkel + D();
   addEventListener('resize', groesse);
