@@ -1,8 +1,8 @@
 /* Rundgang: Alle Werke hängen einmal in einem ringförmigen Gang (three.js).
    Raummaße, Kamerafahrten und Zeiten folgen dem MotionSites-Design „Zestwell“. */
-import * as THREE from './three/three.min.js';
 import { $, alleWerke, bild, gruppeVon, gruppen, zeile1, zeile2, ruhig, dauer, werkAusAdresse, fuelleWerk, fliege, verbinde, seitentitel, wechsleAdresse } from './werkseite.js';
 
+let THREE; // lädt erst in start(), damit ein direkt verlinktes Werk nicht auf den Raum wartet
 const klein = matchMedia('(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)');
 
 /* ---------- Hängung: jeder Platz trägt genau ein Werk, außen 35 und innen 23 ---------- */
@@ -45,9 +45,13 @@ const senkrecht = liste => verlauf(4, 256, x => { x.fillStyle = stufen(x.createL
 const strahl = liste => verlauf(256, 256, x => { x.fillStyle = stufen(x.createRadialGradient(128, 128, 0, 128, 128, 128), liste); x.fillRect(0, 0, 256, 256); });
 const flaeche = (b, h, opt) => new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial(opt));
 
-const HOLZ = new THREE.Color('#D3AA72'), HOLZ_AN = new THREE.Color('#A8763C');
+let HOLZ, HOLZ_AN, ecke, strahler;
 
 function baueRaum() {
+  HOLZ = new THREE.Color('#D3AA72');
+  HOLZ_AN = new THREE.Color('#A8763C');
+  ecke = new THREE.Vector3();
+  strahler = new THREE.Raycaster();
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   // Nach einem Aussetzer der Grafik (z. B. Ruhezustand) den Raum von selbst wieder zeichnen.
@@ -132,29 +136,25 @@ const schildFlaeche = w => textflaeche(1024, 220, 1.5, x => {
   x.globalAlpha = .8;
   x.fillText(passend(x, zeile2(w), '400', 38, '"DM Mono"', 1010), 2, 152);
 });
-function ladeTexturen() {
-  const lader = new THREE.TextureLoader();
-  const lade = p => new Promise(fertig => {
-    const src = bild(p.werk).src;
-    lader.load(src, t => {
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      p.druck.material.map = t;
-      p.druck.material.color.set('#fff');
-      p.druck.material.needsUpdate = true;
-      schmutzig = true;
-      fertig();
-    }, undefined, fertig);
-  });
-  // Zuerst die Bilder im Blickfeld, dann den Rest vom Startpunkt aus in beide Richtungen.
-  const abstand = p => { const a = Math.abs(Math.atan2(Math.sin(p.winkel - th), Math.cos(p.winkel - th))); return a; };
-  const reihe = [...plaetze].sort((a, b) => abstand(a) - abstand(b));
-  const vorn = Promise.all(reihe.slice(0, 14).map(lade));
-  vorn.then(async () => {
-    const rest = reihe.slice(14);
-    await Promise.all(Array.from({ length: 4 }, async () => { while(rest.length) await lade(rest.shift()); }));
-  });
-  return vorn;
+const lade = p => p.laedt ??= new Promise(fertig => {
+  new THREE.TextureLoader().load(bild(p.werk).src, t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    p.druck.material.map = t;
+    p.druck.material.color.set('#fff');
+    p.druck.material.needsUpdate = true;
+    schmutzig = true;
+    fertig();
+  }, undefined, fertig);
+});
+// Lädt nur, was von hier aus zu sehen ist: nach vorn ein Viertel des Gangs, nach hinten ein paar Bilder.
+// Der Rest folgt beim Gehen. Das Ergebnis wartet auf die 14 nächsten Bilder.
+let geladenBei;
+function ladeUmgebung(t) {
+  geladenBei = t;
+  const nah = plaetze.map(p => [p, Math.atan2(Math.sin(p.winkel - t), Math.cos(p.winkel - t))])
+    .filter(([, a]) => a > -1.7 && a < .6).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+  return Promise.all(nah.map(([p]) => lade(p)).slice(0, 14));
 }
 
 /* ---------- Kamera ---------- */
@@ -200,6 +200,7 @@ function gleite(nach, { ms = 950, kurven = {}, danach }) {
 }
 
 function trittHeran(p, ms = 950, kurve = raus(4)) {
+  lade(p);
   fokusPlatz = p;
   hebe(null);
   hinweise(true);
@@ -207,7 +208,7 @@ function trittHeran(p, ms = 950, kurve = raus(4)) {
   standort();
 }
 function trittZurueck() {
-  if(!fokusPlatz) return;
+  if(!fokusPlatz || !bereitZumZeigen) return;
   fokusPlatz = null;
   versteckePille();
   hinweise(false);
@@ -215,6 +216,7 @@ function trittZurueck() {
 }
 function geheZu(winkel, ms, kurven = {}) {
   th = ziel = winkel;
+  ladeUmgebung(winkel);
   gleite(gehPose(winkel), { ms, kurven, danach: () => { modus = 'gehen'; } });
 }
 function geheZurGruppe(name) {
@@ -230,11 +232,11 @@ function geheZurGruppe(name) {
 function schritt(d) {
   if(modus === 'fokus' || (modus === 'gleiten' && fokusPlatz)) {
     // Vor einem Bild führen die Pfeile direkt zum nächsten Bild.
-    const i = (plaetze.indexOf(fokusPlatz) + d + plaetze.length) % plaetze.length;
+    const p = plaetze[(plaetze.indexOf(fokusPlatz) + d + plaetze.length) % plaetze.length];
     versteckePille();
-    trittHeran(plaetze[i]);
+    // Hängt es gegenüber, dreht sich der Blick um 180 Grad; das braucht etwas mehr Zeit.
+    trittHeran(p, p.aussen === fokusPlatz.aussen ? 450 : 650);
   } else {
-    if(modus === 'gleiten') return;
     ziel = (Math.round((ziel - D()) / SCHRITT) - d) * SCHRITT + D();
     blende();
     schmutzig = true;
@@ -244,7 +246,9 @@ function schritt(d) {
 // Vor einem Bild steht kurz, wie es weitergeht; beim Gehen bleibt der Raum frei von Text.
 function hinweise(nah) {
   const tasten = document.documentElement.classList.contains('tastatur-bedienung'), tippen = beruehrung.matches;
-  $('#hinweis1').textContent = !nah ? '' : tasten ? 'Enter öffnet das Werk' : tippen ? 'Antippen öffnet das Werk' : 'Nochmal klicken öffnet das Werk';
+  // Liegt der Fokus auf einem anderen Knopf oder Link, löst Enter diesen aus und nicht das Werk.
+  const knopf = document.activeElement.closest('a, button, input');
+  $('#hinweis1').textContent = !nah ? '' : tasten ? (knopf && knopf !== pille ? 'Mit Tab zu „Werk öffnen“' : 'Enter öffnet das Werk') : tippen ? 'Antippen öffnet das Werk' : 'Nochmal klicken öffnet das Werk';
   $('#hinweis2').textContent = !nah ? '' : tasten ? 'Esc: zurück' : tippen ? 'Daneben tippen: zurück' : 'Esc oder daneben klicken: zurück';
   document.body.classList.toggle('vor-bild', nah);
   messeText();
@@ -256,7 +260,6 @@ function messeText() {
   belegt = ['.titelblock', '.umschalter', '.pfeile'].map(s => $(s).getBoundingClientRect()).filter(r => r.width && r.height);
   schmutzig = true;
 }
-const ecke = new THREE.Vector3();
 function blendeSchilder() {
   kamera.updateMatrixWorld();
   for(const p of plaetze) {
@@ -316,6 +319,8 @@ function standort() {
   });
 }
 
+const folge = dt => { th = ruhig.matches ? ziel : th + (ziel - th) * (1 - Math.exp(-dt / .36)); };
+
 let letzte = performance.now();
 function takt(jetzt) {
   requestAnimationFrame(takt);
@@ -325,10 +330,12 @@ function takt(jetzt) {
   if(gleiten) {
     const g = gleiten, t = g.ms ? Math.min(1, Math.max(0, (jetzt - g.start) / g.ms)) : 1;
     for(const k in g.nach) pose[k] = g.von[k] + (g.nach[k] - g.von[k]) * (g.kurven[k] || g.kurven.alle || raus(3))(t);
+    // Wer während der Fahrt weitergeht, lenkt sie um: Der zusätzliche Weg kommt obendrauf.
+    if(!fokusPlatz) { folge(dt); pose.th += th - g.nach.th; }
     schmutzig = true;
     if(t === 1) { gleiten = null; g.danach?.(); }
   } else if(modus === 'gehen' && Math.abs(ziel - th) > 1e-5) {
-    th = ruhig.matches ? ziel : th + (ziel - th) * (1 - Math.exp(-dt / .36));
+    folge(dt);
     pose = gehPose(th);
     schmutzig = true;
   }
@@ -338,6 +345,7 @@ function takt(jetzt) {
   setzeKamera();
   blendeSchilder();
   renderer.render(szene, kamera);
+  if(Math.abs(pose.th - geladenBei) > SCHRITT / 2) ladeUmgebung(pose.th);
   standort();
 }
 
@@ -354,7 +362,6 @@ function groesse() {
 
 /* ---------- Bedienung im Raum ---------- */
 
-const strahler = new THREE.Raycaster();
 function trefferBei(x, y) {
   strahler.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), kamera);
   // Die Innenwand verdeckt Bilder dahinter; deshalb nur Treffer bis zur Wandfläche werten.
@@ -377,12 +384,20 @@ const pille = $('#oeffnen');
 const beruehrung = matchMedia('(hover: none)');
 const setzePille = (x, y) => { pille.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; };
 function zeigePille() {
-  if(!(klein.matches || beruehrung.matches) || !fokusPlatz || !werkSeite.hidden) return;
-  const r = rechteck(fokusPlatz);
-  setzePille(r.left + r.width / 2, r.top + r.height + 4);
+  const tasten = document.documentElement.classList.contains('tastatur-bedienung');
+  if(!(klein.matches || beruehrung.matches || tasten) || modus !== 'fokus' || !werkSeite.hidden) return;
+  setzeKamera();
+  // Unter dem Schild, damit weder das Bild noch die Signatur verdeckt ist.
+  const r = rechteck(fokusPlatz), mitte = r.left + r.width / 2, halb = pille.offsetWidth / 2;
+  const schildUnten = (1 - ecke.set(0, -.1, 0).applyMatrix4(fokusPlatz.schild.matrixWorld).project(kamera).y) / 2 * innerHeight;
+  const grenze = Math.min(innerHeight, ...belegt.filter(b => mitte - halb < b.right && mitte + halb > b.left).map(b => b.top));
+  setzePille(mitte, Math.min(schildUnten + 10, grenze - pille.offsetHeight - 6) + pille.offsetHeight / 2);
   pille.classList.add('an', 'fest');
 }
-function versteckePille() { pille.classList.remove('an', 'fest'); }
+function versteckePille() {
+  if(document.activeElement === pille) $('#inhalt').focus({ preventScroll: true });
+  pille.classList.remove('an', 'fest');
+}
 
 function oeffnePlatz(p) {
   versteckePille();
@@ -399,12 +414,12 @@ raumEl.addEventListener('pointerdown', e => {
     raumEl.classList.remove('zieht');
     return;
   }
-  if(e.pointerType === 'touch' && renderer) hebe(trefferBei(e.clientX, e.clientY));
+  if(e.pointerType === 'touch' && bereitZumZeigen) hebe(trefferBei(e.clientX, e.clientY));
   zug = { x: e.clientX, y: e.clientY, ziel, gezogen: false };
   raumEl.setPointerCapture(e.pointerId);
 });
 raumEl.addEventListener('pointermove', e => {
-  if(!renderer) return;
+  if(!bereitZumZeigen) return;
   if(zug) {
     const dx = e.clientX - zug.x, dy = e.clientY - zug.y;
     if(!zug.gezogen && Math.hypot(dx, dy) > 6) {
@@ -413,7 +428,7 @@ raumEl.addEventListener('pointermove', e => {
       hebe(null);
       if(fokusPlatz) { trittZurueck(); zug.sperre = true; }
     }
-    if(zug.gezogen && !zug.sperre && modus === 'gehen') {
+    if(zug.gezogen && !zug.sperre && !fokusPlatz) {
       ziel = zug.ziel + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (klein.matches ? .0042 : .0022);
     }
     return;
@@ -423,8 +438,9 @@ raumEl.addEventListener('pointermove', e => {
   raumEl.classList.toggle('ueber-bild', !!p);
   hebe(p);
   const an = modus === 'fokus' && p === fokusPlatz;
+  if(pille.classList.contains('fest')) return;
   if(an) setzePille(e.clientX, e.clientY);
-  if(!pille.classList.contains('fest')) pille.classList.toggle('an', an);
+  pille.classList.toggle('an', an);
 });
 raumEl.addEventListener('pointerleave', () => { hebe(null); if(!pille.classList.contains('fest')) versteckePille(); });
 const loslassen = e => {
@@ -433,9 +449,9 @@ const loslassen = e => {
   const klick = !zug.gezogen && e.type === 'pointerup';
   zug = null;
   raumEl.classList.remove('zieht');
-  if(!klick || !renderer) return;
+  if(!klick || !bereitZumZeigen) return;
   const p = trefferBei(e.clientX, e.clientY);
-  if(p && p === fokusPlatz) { if(modus === 'fokus') oeffnePlatz(p); }
+  if(p && p === fokusPlatz) oeffnePlatz(p);
   else if(p) { versteckePille(); trittHeran(p); }
   else trittZurueck();
 };
@@ -448,7 +464,7 @@ raumEl.addEventListener('wheel', e => {
   e.preventDefault();
   const jetzt = performance.now();
   if(fokusPlatz) { trittZurueck(); radSperre = jetzt + 950; return; }
-  if(jetzt < radSperre || modus !== 'gehen') return;
+  if(jetzt < radSperre) return;
   const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
   ziel -= d * (e.deltaMode === 1 ? 33 : 1) * .0016;
 }, { passive: false });
@@ -457,19 +473,23 @@ $('#weiter').onclick = () => schritt(1);
 $('#zurueck').onclick = () => schritt(-1);
 
 addEventListener('keydown', e => {
-  if(!werkSeite.hidden || !renderer || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
+  if(!werkSeite.hidden || !bereitZumZeigen || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
+  // Ab der ersten Taste steht „Werk öffnen“ auch am großen Bildschirm da und ist mit Tab erreichbar.
+  if(modus === 'fokus' && !pille.classList.contains('fest')) { zeigePille(); hinweise(true); }
   if(e.key === 'Escape') trittZurueck();
   if(e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); schritt(1); }
   if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); schritt(-1); }
-  if(e.key === 'Enter' && !e.target.closest('a, button')) {
-    if(modus === 'fokus') oeffnePlatz(fokusPlatz);
-    else if(modus === 'gehen') {
-      const blick = pose.th - D();
+  if(e.key === 'Enter' && !e.repeat && !e.target.closest('a, button')) {
+    if(fokusPlatz) oeffnePlatz(fokusPlatz);
+    else {
+      const blick = ziel - D();
       trittHeran(plaetze.reduce((a, b) =>
         Math.abs(naechsterWinkel(b.winkel, blick) - blick) < Math.abs(naechsterWinkel(a.winkel, blick) - blick) ? b : a));
     }
   }
 });
+
+addEventListener('focusin', () => { if(fokusPlatz && werkSeite.hidden) hinweise(true); });
 
 /* ---------- Detailseite über dem Raum ---------- */
 
@@ -494,11 +514,12 @@ function zeige({ von } = {}) {
     if(!warOffen) $('#werk-titel').focus({ preventScroll: true });
   } else if(warOffen) {
     werkSeite.classList.add('geht');
-    seitenUhr = setTimeout(() => { werkSeite.hidden = true; werkSeite.classList.remove('geht'); zeigePille(); }, ruhig.matches ? 140 : 300);
+    seitenUhr = setTimeout(() => { werkSeite.hidden = true; werkSeite.classList.remove('geht'); zeigePille(); }, ruhig.matches ? 140 : 200);
     $('#inhalt').focus({ preventScroll: true });
     // Zurück im Raum steht man vor dem zuletzt gezeigten Werk.
     const p = platzVon(offenesWerk);
-    if(fokusPlatz !== p) {
+    if(!bereitZumZeigen) fokusPlatz = p; // start() tritt dann heran
+    else if(fokusPlatz !== p) {
       pose = gehPose(naechsterWinkel(p.winkel + D(), pose.th));
       trittHeran(p);
     }
@@ -526,10 +547,11 @@ $('#raeume').append(...gruppen.map(g => {
 
 async function start() {
   hinweise(false);
+  zeige(); // ein direkt verlinktes Werk steht sofort da, der Raum lädt dahinter
   const schriften = Promise.all(['500 64px Newsreader', 'italic 400 64px Newsreader', '400 38px "DM Mono"', '600 100px Oswald'].map(s => document.fonts.load(s, 'Aäöü„“'))).catch(() => {});
   const warte = ms => new Promise(r => setTimeout(r, ms));
-  await Promise.race([schriften, warte(2500)]);
   try {
+    [THREE] = await Promise.all([import('./three/three.min.js'), Promise.race([schriften, warte(2500)])]);
     baueRaum();
   } catch(fehler) {
     // Ohne 3D-Unterstützung (WebGL) führt der Weg zur vollständigen Liste.
@@ -542,18 +564,19 @@ async function start() {
   const start = werkAusAdresse('bild');
   if(start) {
     history.replaceState(null, '', location.pathname);
-    th = ziel = platzVon(start).winkel + D();
+    fokusPlatz = platzVon(start);
   }
+  const platz = offenesWerk ? platzVon(offenesWerk) : fokusPlatz;
+  if(platz) th = ziel = platz.winkel + D();
   addEventListener('resize', groesse);
   groesse();
-  const erste = ladeTexturen();
-  if(!werkAusAdresse()) await Promise.race([erste, warte(2000)]);
+  const erste = ladeUmgebung(th);
+  if(!offenesWerk) await Promise.race([erste, warte(2000)]);
   bereitZumZeigen = true;
-  zeige();
   document.body.classList.add('bereit');
   $('#laden').remove();
   pose = { ...gehPose(th), th: th + .16, r: gehPose(th).r - .35 };
-  if(start) trittHeran(platzVon(start), 1400);
+  if(fokusPlatz) trittHeran(fokusPlatz, 1400);
   else gleite(gehPose(th), { ms: 1400, kurven: { alle: expo }, danach: () => { modus = 'gehen'; } });
   requestAnimationFrame(takt);
 }

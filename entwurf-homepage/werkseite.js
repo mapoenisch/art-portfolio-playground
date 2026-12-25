@@ -71,8 +71,10 @@ export function wechsleAdresse(hash, sofort = false) {
 let aktuelles = null, detailUhr;
 
 export function fuelleWerk(w) {
+  // Gezählt wird die Stelle in der Reihe, nicht die Werknummer: Die springt zwischen den Gruppen.
+  const platz = `Bild ${alleWerke.indexOf(w) + 1} von ${alleWerke.length}`;
   // Beim Öffnen liest der Fokus den Titel vor, beim Blättern übernimmt das die Ansage.
-  $('#werk-ansage').textContent = aktuelles && aktuelles !== w && !$('#werk').hidden ? `Werk ${w.id} von ${alleWerke.length}: ${titelVon(w)}, ${w.jahr || 'ohne Jahr'}` : '';
+  $('#werk-ansage').textContent = aktuelles && aktuelles !== w && !$('#werk').hidden ? `${platz}: ${titelVon(w)}, ${w.jahr || 'ohne Jahr'}` : '';
   aktuelles = w;
   const rahmen = $('#werk-bild');
   rahmen.style.setProperty('--ar', w.breite / w.hoehe);
@@ -82,7 +84,7 @@ export function fuelleWerk(w) {
   // Erst die Vorschau zeigen, dann unmerklich gegen das große Bild tauschen.
   const gross = bild(w, true);
   gross.decode().then(() => { if(aktuelles === w && klar.isConnected) klar.replaceWith(gross); }).catch(() => {});
-  $('#werk-stand').textContent = `${w.id} / ${alleWerke.length}`;
+  $('#werk-stand').textContent = platz;
   $('#werk-raum').href = `rundgang.html#bild-${w.id}`;
   $('#werk-anfrage').href = `kontakt.html?werk=${w.id}`;
   $('#werk-titel').textContent = w.titel === 'o.T.' ? 'o. T.' : titelVon(w);
@@ -134,14 +136,24 @@ function setzeNah(an, x = .5, y = .5) {
   flaeche.classList.toggle('nah', an);
   zoomKnopf.textContent = an ? 'Verkleinern' : 'Vergrößern';
   flaeche.setAttribute('aria-label', an ? 'Werkbild, vergrößert. Pfeiltasten verschieben den Ausschnitt.' : 'Werkbild');
+  if(!an) pruefeZoom();
   if(an) flaeche.scrollTo(img.offsetWidth * x - innerWidth / 2, img.offsetHeight * y - innerHeight / 2);
 }
+// Passt das Bild schon in voller Größe auf den Schirm, gibt es nichts zu vergrößern.
+function pruefeZoom() {
+  const img = flaeche.firstChild;
+  if(!img?.naturalWidth || flaeche.classList.contains('nah')) return;
+  zoomKnopf.hidden = img.naturalWidth <= img.offsetWidth * 1.05;
+  flaeche.classList.toggle('voll', zoomKnopf.hidden);
+}
+addEventListener('resize', pruefeZoom);
 function ladeGross(erneut = false) {
   clearTimeout(grossUhr);
   const img = bild(aktuelles, true);
+  img.draggable = false;
   if(erneut) img.src += `?erneut=${Date.now()}`;
   img.classList.add('laedt');
-  flaeche.classList.remove('nah');
+  flaeche.classList.remove('nah', 'voll');
   flaeche.replaceChildren(img);
   zoomKnopf.textContent = 'Vergrößern';
   flaeche.setAttribute('aria-label', 'Werkbild');
@@ -154,7 +166,7 @@ function ladeGross(erneut = false) {
     grossMeldung.textContent = text;
     return true;
   };
-  img.onload = () => { if(fertig('')) { img.classList.remove('laedt'); zoomKnopf.hidden = false; } };
+  img.onload = () => { if(fertig('')) { img.classList.remove('laedt'); pruefeZoom(); } };
   img.onerror = () => { if(fertig('Das Bild konnte nicht geladen werden.')) grossNeu.hidden = false; };
 }
 function oeffneGross() {
@@ -165,7 +177,27 @@ gross.querySelector('.zu').onclick = () => gross.close();
 gross.addEventListener('close', () => clearTimeout(grossUhr));
 zoomKnopf.onclick = () => setzeNah(!flaeche.classList.contains('nah'));
 grossNeu.onclick = () => { gross.querySelector('.zu').focus(); ladeGross(true); };
+// Mit der Maus lässt sich der vergrößerte Ausschnitt ziehen; Finger scrollen ohnehin.
+let griff = null;
+flaeche.addEventListener('pointerdown', e => {
+  griff = null;
+  if(e.pointerType !== 'mouse' || e.button || e.target !== flaeche.firstChild || !flaeche.classList.contains('nah')) return;
+  griff = { x: e.clientX, y: e.clientY, links: flaeche.scrollLeft, oben: flaeche.scrollTop, gezogen: false };
+});
+flaeche.addEventListener('pointermove', e => {
+  if(!griff || !e.buttons) return;
+  const dx = e.clientX - griff.x, dy = e.clientY - griff.y;
+  if(!griff.gezogen) {
+    if(Math.hypot(dx, dy) < 5) return;
+    griff.gezogen = true;
+    flaeche.setPointerCapture(e.pointerId);
+    flaeche.classList.add('zieht');
+  }
+  flaeche.scrollTo(griff.links - dx, griff.oben - dy);
+});
+for(const art of ['pointerup', 'pointercancel']) flaeche.addEventListener(art, () => flaeche.classList.remove('zieht'));
 flaeche.onclick = e => {
+  if(griff?.gezogen) { griff = null; return; } // Loslassen nach dem Ziehen ist kein Klick
   const img = flaeche.firstChild, r = img.getBoundingClientRect();
   if(e.target !== img) return gross.close();
   setzeNah(!flaeche.classList.contains('nah'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);

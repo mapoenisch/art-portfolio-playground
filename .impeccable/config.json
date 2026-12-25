@@ -30,6 +30,15 @@
         ],
         "createdAt": "2026-12-20T12:24:57.694Z",
         "reason": "Agent: Beide Rechtstexte uebernehmen bewusst die bereits etablierte Portfolio-Palette aus entwurf-homepage/stil.css (--papier: #eee7dd), damit die Unterseiten zum bestehenden Auftritt passen."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "entwurf-homepage/rundgang.html"
+        ],
+        "createdAt": "2026-12-25T11:12:25.065Z",
+        "reason": "Bestehende Portfolio-Palette aus entwurf-homepage/stil.css (--papier: #FFF9EC) bewusst beibehalten."
       }
     ]
   }
