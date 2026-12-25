@@ -45,9 +45,34 @@ export function werkAusAdresse(praefix = 'werk') {
   return m && m[1] === praefix ? alleWerke.find(w => w.id === +m[2]) : undefined;
 }
 
+/* Ein geöffnetes Werk belegt genau einen Schritt im Browserverlauf: Blättern ersetzt ihn,
+   Schließen geht ihn zurück. So führt „Zurück“ nie wieder in ein geschlossenes Werk. */
+let schliesst = false;
+addEventListener('popstate', () => { schliesst = false; });
+
+/** Stellt die Adresse um. Ergebnis true: Die Seite zeichnet sofort neu; sonst folgt popstate. */
+export function wechsleAdresse(hash, sofort = false) {
+  if(schliesst) return false;
+  const seite = location.pathname + location.search, offen = !!werkAusAdresse();
+  if(hash !== '#') {
+    if(offen) history.replaceState(history.state, '', seite + hash);
+    else history.pushState({ vonUebersicht: true }, '', seite + hash);
+    return true;
+  }
+  if(offen && history.state?.vonUebersicht && !sofort) {
+    schliesst = true;
+    history.back();
+    return false;
+  }
+  if(offen) history.replaceState(null, '', seite);
+  return true;
+}
+
 let aktuelles = null, detailUhr;
 
 export function fuelleWerk(w) {
+  // Beim Öffnen liest der Fokus den Titel vor, beim Blättern übernimmt das die Ansage.
+  $('#werk-ansage').textContent = aktuelles && aktuelles !== w && !$('#werk').hidden ? `Werk ${w.id} von ${alleWerke.length}: ${titelVon(w)}, ${w.jahr || 'ohne Jahr'}` : '';
   aktuelles = w;
   const rahmen = $('#werk-bild');
   rahmen.style.setProperty('--ar', w.breite / w.hoehe);
@@ -99,20 +124,58 @@ export function fliege(von) {
   detailUhr = setTimeout(() => seite.classList.remove('oeffnet'), 520);
 }
 
-/* Großansicht: Klick vergrößert auf Originalgröße, Klick daneben schließt. */
-const gross = $('#grossansicht'), flaeche = $('#gross-flaeche');
-function oeffneGross() {
+/* Großansicht: Klick, Knopf oder Tasten (Enter, +, -) vergrößern auf Originalgröße, Klick daneben schließt. */
+const gross = $('#grossansicht'), flaeche = $('#gross-flaeche'), zoomKnopf = $('#gross-zoom');
+const grossMeldung = $('#gross-meldung'), grossNeu = $('#gross-neu');
+let grossUhr;
+function setzeNah(an, x = .5, y = .5) {
+  const img = flaeche.firstChild;
+  if(zoomKnopf.hidden) return;
+  flaeche.classList.toggle('nah', an);
+  zoomKnopf.textContent = an ? 'Verkleinern' : 'Vergrößern';
+  flaeche.setAttribute('aria-label', an ? 'Werkbild, vergrößert. Pfeiltasten verschieben den Ausschnitt.' : 'Werkbild');
+  if(an) flaeche.scrollTo(img.offsetWidth * x - innerWidth / 2, img.offsetHeight * y - innerHeight / 2);
+}
+function ladeGross(erneut = false) {
+  clearTimeout(grossUhr);
+  const img = bild(aktuelles, true);
+  if(erneut) img.src += `?erneut=${Date.now()}`;
+  img.classList.add('laedt');
   flaeche.classList.remove('nah');
-  flaeche.replaceChildren(bild(aktuelles, true));
+  flaeche.replaceChildren(img);
+  zoomKnopf.textContent = 'Vergrößern';
+  flaeche.setAttribute('aria-label', 'Werkbild');
+  zoomKnopf.hidden = grossNeu.hidden = true;
+  grossMeldung.textContent = '';
+  grossUhr = setTimeout(() => { grossMeldung.textContent = 'Bild wird geladen …'; }, 150);
+  const fertig = text => {
+    if(!img.isConnected) return false;
+    clearTimeout(grossUhr);
+    grossMeldung.textContent = text;
+    return true;
+  };
+  img.onload = () => { if(fertig('')) { img.classList.remove('laedt'); zoomKnopf.hidden = false; } };
+  img.onerror = () => { if(fertig('Das Bild konnte nicht geladen werden.')) grossNeu.hidden = false; };
+}
+function oeffneGross() {
+  ladeGross();
   gross.showModal();
 }
 gross.querySelector('.zu').onclick = () => gross.close();
+gross.addEventListener('close', () => clearTimeout(grossUhr));
+zoomKnopf.onclick = () => setzeNah(!flaeche.classList.contains('nah'));
+grossNeu.onclick = () => { gross.querySelector('.zu').focus(); ladeGross(true); };
 flaeche.onclick = e => {
   const img = flaeche.firstChild, r = img.getBoundingClientRect();
   if(e.target !== img) return gross.close();
-  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  if(flaeche.classList.toggle('nah')) flaeche.scrollTo(img.offsetWidth * x - innerWidth / 2, img.offsetHeight * y - innerHeight / 2);
+  setzeNah(!flaeche.classList.contains('nah'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
 };
+gross.addEventListener('keydown', e => {
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.key === '+') setzeNah(true);
+  if(e.key === '-') setzeNah(false);
+  if(e.key === 'Enter' && e.target === flaeche) setzeNah(!flaeche.classList.contains('nah'));
+});
 $('#werk-bild').onclick = $('#werk-lupe').onclick = oeffneGross;
 addEventListener('popstate', () => gross.close());
 

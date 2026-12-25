@@ -1,7 +1,7 @@
 /* Rundgang: Alle Werke hängen einmal in einem ringförmigen Gang (three.js).
    Raummaße, Kamerafahrten und Zeiten folgen dem MotionSites-Design „Zestwell“. */
 import * as THREE from './three/three.min.js';
-import { $, alleWerke, bild, gruppeVon, gruppen, zeile1, zeile2, ruhig, dauer, werkAusAdresse, fuelleWerk, fliege, verbinde, seitentitel } from './werkseite.js';
+import { $, alleWerke, bild, gruppeVon, gruppen, zeile1, zeile2, ruhig, dauer, werkAusAdresse, fuelleWerk, fliege, verbinde, seitentitel, wechsleAdresse } from './werkseite.js';
 
 const klein = matchMedia('(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)');
 
@@ -45,9 +45,13 @@ const senkrecht = liste => verlauf(4, 256, x => { x.fillStyle = stufen(x.createL
 const strahl = liste => verlauf(256, 256, x => { x.fillStyle = stufen(x.createRadialGradient(128, 128, 0, 128, 128, 128), liste); x.fillRect(0, 0, 256, 256); });
 const flaeche = (b, h, opt) => new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial(opt));
 
+const HOLZ = new THREE.Color('#D3AA72'), HOLZ_AN = new THREE.Color('#A8763C');
+
 function baueRaum() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Nach einem Aussetzer der Grafik (z. B. Ruhezustand) den Raum von selbst wieder zeichnen.
+  canvas.addEventListener('webglcontextrestored', () => { schmutzig = true; });
   szene = new THREE.Scene();
   szene.background = new THREE.Color('#FFF9EC');
   szene.fog = new THREE.Fog('#FFF9EC', 10, 46);
@@ -76,14 +80,15 @@ function baueRaum() {
 
   const schein = strahl([[0, 'rgba(255,255,255,.95)'], [.35, 'rgba(255,255,255,.95)'], [1, 'rgba(255,255,255,0)']]);
   const schatten = strahl([[0, 'rgba(120,90,50,.28)'], [.25, 'rgba(120,90,50,.28)'], [1, 'rgba(120,90,50,0)']]);
-  const holz = new THREE.MeshBasicMaterial({ color: '#D3AA72' });
-
   for(const p of plaetze) {
     const g = new THREE.Group();
     const radius = p.aussen ? R - .1 : RIN + .02;
     g.position.set(radius * Math.cos(p.winkel), 0, radius * Math.sin(p.winkel));
     if(p.aussen) g.lookAt(0, 0, 0); else g.lookAt(g.position.x * 2, 0, g.position.z * 2);
     p.gruppe3d = g;
+    p.ort = g.position.clone();
+    p.vorn = new THREE.Vector3(Math.cos(p.winkel), 0, Math.sin(p.winkel)).multiplyScalar(p.aussen ? -1 : 1);
+    p.hub = 0;
     szene.add(g);
 
     const [b, h] = [p.b, p.h] = format(p);
@@ -94,7 +99,8 @@ function baueRaum() {
     const tief = flaeche(1.25 * b + rand * 2, 1.18 * h + rand * 2, { map: schatten, transparent: true, depthWrite: false });
     tief.position.set(.05, PY - .06, .01);
     tief.renderOrder = 1;
-    const rahmen = new THREE.Mesh(new THREE.BoxGeometry(b + rand * 2 + .07, h + rand * 2 + .07, .06), holz);
+    const rahmen = new THREE.Mesh(new THREE.BoxGeometry(b + rand * 2 + .07, h + rand * 2 + .07, .06), new THREE.MeshBasicMaterial({ color: HOLZ }));
+    p.rahmen = rahmen;
     rahmen.position.set(0, PY, .045);
     const karton = flaeche(b + rand * 2, h + rand * 2, { color: '#FFFDF7' });
     karton.position.set(0, PY, .077);
@@ -107,6 +113,7 @@ function baueRaum() {
     schild.position.set(-b / 2 - rand + .75, PY - h / 2 - rand - .3, .02);
     schild.renderOrder = 2;
     g.add(schild);
+    p.schild = schild;
   }
 }
 
@@ -182,7 +189,11 @@ const raus = n => t => 1 - (1 - t) ** n;
 const sanft = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 const expo = t => t >= 1 ? 1 : 1 - 2 ** (-10 * t);
 
+// Bei reduzierter Bewegung springt die Kamera; eine kurze Überblendung zeigt, dass sich etwas geändert hat.
+const blende = () => { if(ruhig.matches && bereitZumZeigen) canvas.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); };
+
 function gleite(nach, { ms = 950, kurven = {}, danach }) {
+  blende();
   modus = 'gleiten';
   gleiten = { von: { ...pose }, nach, start: performance.now(), ms: dauer(ms), kurven, danach };
   schmutzig = true;
@@ -190,6 +201,7 @@ function gleite(nach, { ms = 950, kurven = {}, danach }) {
 
 function trittHeran(p, ms = 950, kurve = raus(4)) {
   fokusPlatz = p;
+  hebe(null);
   hinweise(true);
   gleite(fokusPose(p), { ms, kurven: { th: kurve, yaw: raus(2) }, danach: () => { modus = 'fokus'; zeigePille(); } });
   standort();
@@ -224,15 +236,61 @@ function schritt(d) {
   } else {
     if(modus === 'gleiten') return;
     ziel = (Math.round((ziel - D()) / SCHRITT) - d) * SCHRITT + D();
+    blende();
     schmutzig = true;
   }
 }
 
 // Vor einem Bild steht kurz, wie es weitergeht; beim Gehen bleibt der Raum frei von Text.
 function hinweise(nah) {
-  const tippen = beruehrung.matches;
-  $('#hinweis1').textContent = !nah ? '' : tippen ? 'Antippen öffnet das Werk' : 'Nochmal klicken öffnet das Werk';
-  $('#hinweis2').textContent = !nah ? '' : tippen ? 'Daneben tippen: zurück' : 'Esc oder daneben klicken: zurück';
+  const tasten = document.documentElement.classList.contains('tastatur-bedienung'), tippen = beruehrung.matches;
+  $('#hinweis1').textContent = !nah ? '' : tasten ? 'Enter öffnet das Werk' : tippen ? 'Antippen öffnet das Werk' : 'Nochmal klicken öffnet das Werk';
+  $('#hinweis2').textContent = !nah ? '' : tasten ? 'Esc: zurück' : tippen ? 'Daneben tippen: zurück' : 'Esc oder daneben klicken: zurück';
+  document.body.classList.toggle('vor-bild', nah);
+  messeText();
+}
+
+// Schilder blenden aus, bevor sie hinter Überschrift, Gruppenleiste oder Knöpfe geraten.
+let belegt = [];
+function messeText() {
+  belegt = ['.titelblock', '.umschalter', '.pfeile'].map(s => $(s).getBoundingClientRect()).filter(r => r.width && r.height);
+  schmutzig = true;
+}
+const ecke = new THREE.Vector3();
+function blendeSchilder() {
+  kamera.updateMatrixWorld();
+  for(const p of plaetze) {
+    let unten = -Infinity, links = Infinity, rechts = -Infinity;
+    p.gruppe3d.updateMatrixWorld();
+    for(const x of [-.75, .75]) {
+      ecke.set(x, -.1, 0).applyMatrix4(p.schild.matrixWorld).applyMatrix4(kamera.matrixWorldInverse);
+      if(ecke.z > -.1) continue; // hinter der Kamera
+      ecke.applyMatrix4(kamera.projectionMatrix);
+      unten = Math.max(unten, (1 - ecke.y) / 2 * innerHeight);
+      links = Math.min(links, (ecke.x + 1) / 2 * innerWidth);
+      rechts = Math.max(rechts, (ecke.x + 1) / 2 * innerWidth);
+    }
+    const frei = Math.min(...belegt.filter(r => links < r.right && rechts > r.left).map(r => r.top)) - unten;
+    p.schild.material.opacity = Math.min(1, Math.max(0, frei / 24));
+  }
+}
+
+// Das Bild unter dem Zeiger tritt ein Stück vor: So ist ohne Text zu sehen, dass man es anklicken kann.
+let gehoben = null;
+function hebe(p) {
+  if(p === fokusPlatz) p = null;
+  if(p === gehoben) return;
+  gehoben = p;
+}
+function hebeBilder(dt) {
+  for(const p of plaetze) {
+    const soll = p === gehoben ? 1 : 0;
+    if(p.hub === soll) continue;
+    p.hub = ruhig.matches || Math.abs(soll - p.hub) < .01 ? soll : p.hub + (soll - p.hub) * (1 - Math.exp(-dt / .06));
+    p.gruppe3d.position.copy(p.ort).addScaledVector(p.vorn, ruhig.matches ? 0 : .16 * p.hub);
+    p.rahmen.material.color.lerpColors(HOLZ, HOLZ_AN, p.hub);
+    schmutzig = true;
+  }
 }
 
 let letzteGruppe;
@@ -274,9 +332,11 @@ function takt(jetzt) {
     pose = gehPose(th);
     schmutzig = true;
   }
+  hebeBilder(dt);
   if(!schmutzig) return;
   schmutzig = false;
   setzeKamera();
+  blendeSchilder();
   renderer.render(szene, kamera);
   standort();
 }
@@ -289,7 +349,7 @@ function groesse() {
   kamera.updateProjectionMatrix();
   if(modus === 'fokus') { pose = fokusPose(fokusPlatz); setzeKamera(); kamera.updateMatrixWorld(); zeigePille(); }
   else if(modus === 'gehen') pose = gehPose(th);
-  schmutzig = true;
+  messeText();
 }
 
 /* ---------- Bedienung im Raum ---------- */
@@ -333,6 +393,13 @@ pille.onclick = () => fokusPlatz && oeffnePlatz(fokusPlatz);
 let zug = null;
 raumEl.addEventListener('pointerdown', e => {
   if(e.button) return;
+  if(!e.isPrimary) { // Ein zweiter Finger vergrößert die Ansicht und beendet das Ziehen.
+    zug = null;
+    hebe(null);
+    raumEl.classList.remove('zieht');
+    return;
+  }
+  if(e.pointerType === 'touch' && renderer) hebe(trefferBei(e.clientX, e.clientY));
   zug = { x: e.clientX, y: e.clientY, ziel, gezogen: false };
   raumEl.setPointerCapture(e.pointerId);
 });
@@ -343,6 +410,7 @@ raumEl.addEventListener('pointermove', e => {
     if(!zug.gezogen && Math.hypot(dx, dy) > 6) {
       zug.gezogen = true;
       raumEl.classList.add('zieht');
+      hebe(null);
       if(fokusPlatz) { trittZurueck(); zug.sperre = true; }
     }
     if(zug.gezogen && !zug.sperre && modus === 'gehen') {
@@ -353,13 +421,15 @@ raumEl.addEventListener('pointermove', e => {
   if(e.pointerType === 'touch') return;
   const p = trefferBei(e.clientX, e.clientY);
   raumEl.classList.toggle('ueber-bild', !!p);
+  hebe(p);
   const an = modus === 'fokus' && p === fokusPlatz;
   if(an) setzePille(e.clientX, e.clientY);
   if(!pille.classList.contains('fest')) pille.classList.toggle('an', an);
 });
-raumEl.addEventListener('pointerleave', () => { if(!pille.classList.contains('fest')) versteckePille(); });
+raumEl.addEventListener('pointerleave', () => { hebe(null); if(!pille.classList.contains('fest')) versteckePille(); });
 const loslassen = e => {
-  if(!zug) return;
+  if(!zug || !e.isPrimary) return;
+  if(e.pointerType === 'touch') hebe(null);
   const klick = !zug.gezogen && e.type === 'pointerup';
   zug = null;
   raumEl.classList.remove('zieht');
@@ -405,9 +475,7 @@ addEventListener('keydown', e => {
 
 let offenesWerk = null, seitenUhr;
 function gehe(hash, opt) {
-  const ziel = location.pathname + (hash === '#' ? '' : hash);
-  if(ziel !== location.pathname + location.hash) history.pushState(null, '', ziel);
-  zeige(opt);
+  if(wechsleAdresse(hash)) zeige(opt);
 }
 
 function zeige({ von } = {}) {
@@ -426,7 +494,7 @@ function zeige({ von } = {}) {
     if(!warOffen) $('#werk-titel').focus({ preventScroll: true });
   } else if(warOffen) {
     werkSeite.classList.add('geht');
-    seitenUhr = setTimeout(() => { werkSeite.hidden = true; werkSeite.classList.remove('geht'); zeigePille(); }, dauer(300));
+    seitenUhr = setTimeout(() => { werkSeite.hidden = true; werkSeite.classList.remove('geht'); zeigePille(); }, ruhig.matches ? 140 : 300);
     $('#inhalt').focus({ preventScroll: true });
     // Zurück im Raum steht man vor dem zuletzt gezeigten Werk.
     const p = platzVon(offenesWerk);
@@ -453,7 +521,6 @@ $('#raeume').append(...gruppen.map(g => {
   b.onclick = () => geheZurGruppe(g);
   return b;
 }));
-document.querySelectorAll('.maske > span').forEach((el, i) => el.style.setProperty('--i', i));
 
 /* ---------- Start ---------- */
 
@@ -467,6 +534,7 @@ async function start() {
   } catch(fehler) {
     // Ohne 3D-Unterstützung (WebGL) führt der Weg zur vollständigen Liste.
     console.warn('3D-Rundgang nicht verfügbar, weiter zu „Arbeiten“.', fehler);
+    try { sessionStorage.setItem('rundgang-ohne-3d', '1'); } catch { /* dann ohne Hinweis */ }
     location.replace(`arbeiten.html${werkAusAdresse() ? location.hash : ''}`);
     return;
   }
@@ -479,10 +547,11 @@ async function start() {
   addEventListener('resize', groesse);
   groesse();
   const erste = ladeTexturen();
-  if(!werkAusAdresse()) await Promise.race([erste, warte(4000)]);
+  if(!werkAusAdresse()) await Promise.race([erste, warte(2000)]);
   bereitZumZeigen = true;
   zeige();
   document.body.classList.add('bereit');
+  $('#laden').remove();
   pose = { ...gehPose(th), th: th + .16, r: gehPose(th).r - .35 };
   if(start) trittHeran(platzVon(start), 1400);
   else gleite(gehPose(th), { ms: 1400, kurven: { alle: expo }, danach: () => { modus = 'gehen'; } });

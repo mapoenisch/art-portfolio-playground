@@ -40,19 +40,19 @@
 </header>
 <main id="inhalt" tabindex="-1">
 <div id="raum">
-<canvas id="buehne" aria-label="Galerie-Rundgang mit den Werken von Christiane Pönisch. Alle Werke stehen auch unter „Arbeiten“."></canvas>
+<canvas id="buehne" role="img" aria-label="Galerie-Rundgang mit den Werken von Christiane Pönisch. Pfeiltasten: weitergehen. Enter: an ein Bild herantreten und es öffnen. Alle Werke stehen auch unter „Arbeiten“."></canvas>
 <div id="schleier"></div>
 </div>
 <div class="gui">
+<p id="laden" class="laden" role="status">Rundgang wird geladen … <a href="arbeiten.html">Zu den Arbeiten</a></p>
 <p class="hinweis"><span class="maske"><span id="hinweis1"></span></span><span class="maske"><span id="hinweis2"></span></span></p>
 <div class="pfeile"><button id="zurueck" type="button" aria-label="Zurückgehen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><button id="weiter" type="button" aria-label="Weitergehen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
-<div class="umschalter" role="group" aria-label="Ansicht"><a href="rundgang.html" aria-current="page">Rundgang</a><a href="arbeiten.html">Liste</a></div>
+<div class="umschalter" role="group" aria-label="Ansicht"><a href="rundgang.html" aria-current="page">Rundgang</a><a href="arbeiten.html">Arbeiten</a></div>
 <div class="titelblock">
 <div class="raeume" id="raeume" role="group" aria-label="Zu einer Werkgruppe gehen"></div>
 <p id="standort" class="nur-lesbar" role="status"></p>
 <div class="titelzeile">
 <h1><span class="maske"><span>Malerei <i>und Grafik</i></span></span></h1>
-<a class="alle" href="arbeiten.html"><span class="maske"><span>Alle Werke ansehen <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></span></a>
 </div>
 </div>
 <p class="recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
@@ -70,6 +70,7 @@
 </div>
 <div class="textspalte spaeter">
 <h2 id="werk-titel" tabindex="-1"></h2>
+<p id="werk-ansage" class="nur-lesbar" role="status"></p>
 <p class="kuenstlerin">Christiane Pönisch</p>
 <dl id="werk-daten"></dl>
 <div class="handlung">
@@ -89,6 +90,8 @@
 <noscript><p class="wrap ohnejs"><a href="alle-werke.html">Alle Werke in der einfachen Galerie ansehen</a></p></noscript>
 <dialog id="grossansicht" aria-label="Werk vergrößert">
 <button type="button" class="zu" aria-label="Schließen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<div id="gross-flaeche" tabindex="0"></div>
+<div id="gross-flaeche" tabindex="0" role="group" aria-label="Werkbild"></div>
+<div class="gross-stand"><p id="gross-meldung" role="status"></p><button id="gross-neu" type="button" hidden>Erneut versuchen</button></div>
+<button id="gross-zoom" class="gross-zoom" type="button">Vergrößern</button>
 </dialog>
 </body></html>

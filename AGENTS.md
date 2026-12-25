@@ -13,7 +13,7 @@ Diese Repo ist eine Kopie von `art-portfolio`, der Portfolio-Website „Malerei 
 | Git-Remote in diesem Ordner | `origin` | `live` |
 | Zweck | ausprobieren, vergleichen, verwerfen | die echte Website |
 
-**Von hier wird nichts zu Cloudflare deployed.** Entwürfe werden nur lokal angesehen. Veröffentlichung, SEO, Domain, Rechtstexte und Go-live gehören in `art-portfolio`. `go-live-checkliste.md`, `robots.txt`, `sitemap.xml` und die Domain-Angaben hier sind Reste der Kopie und werden nicht gepflegt.
+**Von hier wird nichts zu Cloudflare deployed.** Entwürfe werden nur lokal angesehen. Veröffentlichung, SEO, Domain, Rechtstexte und Go-live gehören in `art-portfolio`. `robots.txt`, `sitemap.xml` und die Domain-Angaben hier sind Reste der Kopie und werden nicht gepflegt.
 
 ## Git
 

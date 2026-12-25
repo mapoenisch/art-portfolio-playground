@@ -19,7 +19,7 @@ body.rundgang { height: 100vh; overflow: hidden; overscroll-behavior: none; }
 .rundgang > header { position: relative; z-index: 30; transition: background-color .3s; }
 .rundgang > header::before { content: ""; position: fixed; inset: 0 0 auto; height: 80px; z-index: -1; background: var(--papier); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .rundgang.werk-offen > header::before { opacity: 1; }
-#raum { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#raum { position: fixed; inset: 0; touch-action: pinch-zoom; cursor: grab; }
 #raum.zieht { cursor: grabbing; }
 #raum.ueber-bild { cursor: pointer; }
 #buehne { display: block; width: 100%; height: 100%; }
@@ -38,7 +38,8 @@ body.rundgang { height: 100vh; overflow: hidden; overscroll-behavior: none; }
 .umschalter a { flex: 1 1 auto; display: grid; place-items: center; min-height: 28px; border-radius: 99px; font: 12px/1 var(--mono); }
 .umschalter a[aria-current] { background: var(--tinte); color: var(--papier); }
 .titelblock { position: absolute; left: var(--kante); bottom: calc(36 * var(--u)); pointer-events: none; }
-.titelblock a, .raeume { pointer-events: auto; }
+/* Nur die Knöpfe fangen Klicks ab; die Leiste reicht unsichtbar bis unter die Pfeile. */
+.titelblock button { pointer-events: auto; }
 .raeume { display: flex; gap: calc(24 * var(--u)); margin: 0 0 calc(8 * var(--u)) 2px; font-size: max(17px, calc(20 * var(--u))); }
 .raeume button { min-height: 32px; opacity: .8; white-space: nowrap; transition: opacity .2s; }
 .raeume button:hover { opacity: 1; }
@@ -48,20 +49,17 @@ body.rundgang { height: 100vh; overflow: hidden; overscroll-behavior: none; }
 .rundgang h1 i { font-style: normal; }
 .rundgang h1 .maske { margin: -.02em 0 -.11em; }
 .rundgang h1 .maske > span { line-height: 1.12; }
-.alle { flex: none; margin-bottom: max(16px, calc(10 * var(--u))); border-bottom: 1px solid; font: 12.5px/1 var(--mono); }
-.alle .maske > span { display: flex; align-items: center; gap: .6em; min-height: 26px; }
+.laden { position: absolute; left: var(--kante); right: var(--kante); top: 38%; font-size: 1.125rem; text-align: center; animation: einblenden .3s ease-out .4s backwards; }
+.laden a { display: inline-block; padding: 10px 4px; text-decoration: underline; text-underline-offset: 4px; }
 .gui .recht { position: absolute; right: var(--kante); bottom: 6px; display: flex; gap: 18px; font-size: 15px; }
 .gui .recht a { padding: 4px 0; }
 .pille { position: fixed; left: 0; top: 0; z-index: 25; padding: 9px 15px; border-radius: 99px; background: #1f1b18; color: #fff; font: 12px/1 var(--mono); white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; }
 .pille.an { opacity: 1; visibility: visible; }
 .pille.fest { pointer-events: auto; padding: 11px 16px; }
 
-/* Auftritt: einmalig nach dem Laden */
-.rundgang:not(.bereit) .maske > span { transform: translateY(105%); }
-.rundgang:not(.bereit) :is(.pfeile, .raeume, .umschalter, .recht) { opacity: 0; }
-.bereit .maske > span { animation: aufsteigen 1s var(--raus) calc(.25s + var(--i, 0) * .06s) backwards; }
-.bereit :is(.pfeile, .raeume, .umschalter, .recht) { animation: einblenden 1s var(--raus) .35s backwards; }
-@keyframes aufsteigen { from { transform: translateY(105%); } }
+/* Überschrift, Umschalter und Rechtliches stehen sofort da; was den Raum braucht, folgt nach dem Laden. */
+.rundgang:not(.bereit) :is(.pfeile, .raeume) { visibility: hidden; }
+.bereit :is(.pfeile, .raeume) { animation: einblenden .6s var(--raus) .2s backwards; }
 
 /* Im Rundgang liegt die Detailseite über dem Raum. */
 .rundgang .seite { position: fixed; inset: 0; z-index: 15; overflow: hidden auto; padding-top: 80px; background: var(--papier); animation: einblenden .3s ease-out; scrollbar-color: var(--ton) var(--papier); }
@@ -74,6 +72,9 @@ body.rundgang { height: 100vh; overflow: hidden; overscroll-behavior: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { min-height: 36px; padding: 0 14px; border: 1px solid var(--ink-35); font: 12.5px/1 var(--mono); transition: background-color .2s, border-color .2s; }
 .chips button[aria-pressed="true"] { background: var(--chip-an); border-color: var(--tinte); }
+/* Hinweis nach der Umleitung aus dem Rundgang */
+.meldung:empty { display: none; }
+.meldung { margin-top: 20px; padding: 14px 18px; background: var(--passepartout); }
 .treffer { margin: 12px 0 40px; font-size: 18px; font-style: italic; }
 .karten { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(52 * var(--w)) calc(46 * var(--w)); padding-inline: 7px; }
 .karte { display: block; width: calc(var(--h) * var(--ar)); }
@@ -113,6 +114,11 @@ dd { margin: 0; font-variant-numeric: lining-nums tabular-nums; }
 #grossansicht .zu { position: fixed; right: 26px; top: 16px; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--papier); }
 #gross-flaeche { overscroll-behavior: contain; display: grid; width: 100%; height: 100%; overflow: auto; cursor: zoom-in; }
 #gross-flaeche img { margin: auto; width: auto; max-width: 94vw; max-height: 92vh; }
+#gross-flaeche:focus-visible { outline-offset: -4px; }
+#gross-flaeche img.laedt { visibility: hidden; }
+.gross-stand { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; pointer-events: none; }
+.gross-stand button, .gross-zoom { min-height: 44px; padding: 0 18px; border: 1.5px solid; border-radius: 99px; background: var(--papier); font: 12.5px/1 var(--mono); pointer-events: auto; }
+.gross-zoom { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; }
 #gross-flaeche.nah { cursor: zoom-out; }
 #gross-flaeche.nah img { max-width: none; max-height: none; }
 
@@ -135,7 +141,9 @@ dd { margin: 0; font-variant-numeric: lining-nums tabular-nums; }
   .rundgang h1 .maske > span { line-height: .98; padding-top: .06em; }
   .rundgang h1 .maske { margin-bottom: -.02em; }
   .rundgang h1 i { display: block; }
-  .alle { display: inline-block; margin: 10px 0 0 2px; }
+  /* Vor einem Bild macht die Überschrift Platz für das Schild. */
+  .vor-bild .titelzeile { display: none; }
+  .vor-bild .raeume { animation: einblenden .25s ease-out; }
   .pfeile { left: var(--kante); right: auto; bottom: 42px; gap: 10px; transform: none; }
   .umschalter { bottom: 47px; }
   .umschalter a { min-height: 34px; }
@@ -161,19 +169,21 @@ dd { margin: 0; font-variant-numeric: lining-nums tabular-nums; }
   .karten .karte { width: 100%; min-width: 0; }
   .karten .karte .rahmen { width: 100%; }
 }
-@media (orientation: portrait) and (max-height: 620px) {
-  .alle { display: none; }
-}
 @media (orientation: landscape) and (max-height: 500px) {
   .rundgang h1 { font-size: min(7vw, 14vh); }
   .rundgang h1 i { display: inline; }
   .raeume, .hinweis { display: none; }
   .titelblock { bottom: 14px; }
-  .alle { margin-top: 2px; }
+  /* Im Querformat reichen die Bilder bis unter die Kopfzeile. */
+  .rundgang > header::before { opacity: 1; background: linear-gradient(var(--papier) 72%, transparent); }
   .pfeile { left: auto; right: var(--kante); bottom: 36px; }
   .umschalter { bottom: 94px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rundgang *, .arbeiten *, .rundgang *::before { animation: none !important; transition: none !important; }
+  /* Nichts bewegt sich, kurze Überblendungen bleiben als Rückmeldung. */
+  .karte:hover .rahmen { transform: none; }
+  .karte .rahmen { transition: none; }
+  .bereit #schleier, .rundgang .seite.geht, .gui { transition-duration: .14s; }
+  .bereit :is(.pfeile, .raeume), .vor-bild .raeume, .rundgang .seite { animation: einblenden .14s ease-out; }
 }
 @media (scripting: none) { .rundgang .gui { display: none; } }
