@@ -47,7 +47,7 @@
 <p id="laden" class="laden" role="status">Rundgang wird geladen … <a href="arbeiten.html">Zu den Arbeiten</a></p>
 <p class="hinweis"><span class="maske"><span id="hinweis1"></span></span><span class="maske"><span id="hinweis2"></span></span></p>
 <div class="pfeile"><button id="zurueck" type="button" aria-label="Zurückgehen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><button id="weiter" type="button" aria-label="Weitergehen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
-<button id="oeffnen" class="pille" type="button">Werk öffnen</button>
+<div id="nah-aktionen" class="nah-aktionen"><button id="oeffnen" class="pille" type="button">Werk öffnen</button><button id="nah-zurueck" class="nah-zurueck" type="button">Zurück</button></div>
 <div class="umschalter" role="group" aria-label="Ansicht"><a href="rundgang.html" aria-current="page">Rundgang</a><a href="arbeiten.html">Arbeiten</a></div>
 <div class="titelblock">
 <div class="raeume" id="raeume" role="group" aria-label="Zu einer Werkgruppe gehen"></div>
@@ -88,10 +88,17 @@
 </section>
 </main>
 <noscript><p class="wrap ohnejs"><a href="alle-werke.html">Alle Werke in der einfachen Galerie ansehen</a></p></noscript>
-<dialog id="grossansicht" aria-label="Werk vergrößert">
+<dialog id="grossansicht" aria-label="Werkansicht">
+<p id="gross-stand-text"></p>
 <button type="button" class="zu" aria-label="Schließen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
 <div id="gross-flaeche" tabindex="0" role="group" aria-label="Werkbild"></div>
 <div class="gross-stand"><p id="gross-meldung" role="status"></p><button id="gross-neu" type="button" hidden>Erneut versuchen</button></div>
+<p id="gross-live" class="nur-lesbar" role="status" aria-atomic="true"></p>
+<div class="gross-fuss">
+<button id="gross-vor" class="gross-nav" type="button" aria-label="Vorheriges Werk" hidden><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+<div id="gross-daten" class="gross-daten" hidden></div>
 <button id="gross-zoom" class="gross-zoom" type="button">Vergrößern</button>
+<button id="gross-nach" class="gross-nav" type="button" aria-label="Nächstes Werk" hidden><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</div>
 </dialog>
 </body></html>

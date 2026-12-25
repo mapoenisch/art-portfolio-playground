@@ -16,29 +16,18 @@
         "rule": "cream-palette",
         "value": "*",
         "files": [
-          "entwurf-homepage/index.html"
-        ],
-        "createdAt": "2026-12-19T13:57:42.533Z",
-        "reason": "Bestehende Gestaltung des Kunstportfolios: warmes Papier (#eee7dd) als bewusst beibehaltener Kontrast zum dunklen Ausstellungsbereich (#292623). Die Erweiterung der Galerie erhält dieses Farbsystem."
-      },
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
+          "entwurf-homepage/index.html",
+          "entwurf-homepage/rundgang.html",
+          "entwurf-homepage/arbeiten.html",
+          "entwurf-homepage/ueber-mich.html",
+          "entwurf-homepage/kontakt.html",
+          "entwurf-homepage/impressum.html",
           "entwurf-homepage/datenschutz.html",
-          "entwurf-homepage/impressum.html"
+          "entwurf-homepage/404.html",
+          "entwurf-homepage/alle-werke.html"
         ],
-        "createdAt": "2026-12-20T12:24:57.694Z",
-        "reason": "Agent: Beide Rechtstexte uebernehmen bewusst die bereits etablierte Portfolio-Palette aus entwurf-homepage/stil.css (--papier: #eee7dd), damit die Unterseiten zum bestehenden Auftritt passen."
-      },
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "entwurf-homepage/rundgang.html"
-        ],
-        "createdAt": "2026-12-25T11:12:25.065Z",
-        "reason": "Bestehende Portfolio-Palette aus entwurf-homepage/stil.css (--papier: #FFF9EC) bewusst beibehalten."
+        "createdAt": "2026-12-25T13:10:00.000Z",
+        "reason": "Bestehende Gestaltung des Kunstportfolios: warmes Büttenpapier (--papier: #FFF9EC) als bewusstes Farbsystem für Malerei und Druckgrafik auf allen neun HTML-Seiten."
       }
     ]
   }

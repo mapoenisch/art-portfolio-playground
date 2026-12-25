@@ -463,7 +463,7 @@ const werke = [
     "motiv": "Eine helle weibliche Silhouette mit langem dunklem Haar vor rotbraunen kreisförmigen Flächen",
     "breite": 887,
     "hoehe": 1253,
-    "titel": "o.T.",
+    "titel": "",
     "jahr": "2007",
     "technik": "Tiefdruck, Aquatinta",
     "masse": "11,5 x 19,5 cm",

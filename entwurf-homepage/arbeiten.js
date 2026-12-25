@@ -1,7 +1,15 @@
 import { $, alleWerke, gruppeVon, gruppen, karte, werkAusAdresse, fuelleWerk, fliege, verbinde, seitentitel, wechsleAdresse } from './werkseite.js';
 
-const liste = $('#liste'), werkSeite = $('#werk'), suchfeld = $('#suche');
+const liste = $('#liste'), werkSeite = $('#werk'), suchfeld = $('#suche'), suchfeldMobil = $('#suche-mobil');
 let filter = 'Alle', stand, listenPosition = 0, letztesWerk;
+
+function setzeSuchwert(wert) {
+  for(const f of [suchfeld, suchfeldMobil]) {
+    if(!f || f.value === wert) continue;
+    f.value = wert;
+    f.dispatchEvent(new Event('sync'));
+  }
+}
 
 // Adressen der bisherigen Website: ?werk=7 und ?gruppe=malerei&untergruppe=portrait
 const adresse = new URL(location.href);
@@ -16,7 +24,7 @@ function leseFilter() {
   const gewuenscht = (angaben.get('untergruppe') || angaben.get('gruppe') || '').toLowerCase();
   // „Malerei“ hat keinen eigenen Knopf und steht für Stillleben und Portrait zusammen.
   filter = [...gruppen, 'Malerei'].find(g => g.toLowerCase() === gewuenscht) || 'Alle';
-  suchfeld.value = angaben.get('suche') || '';
+  setzeSuchwert(angaben.get('suche') || '');
 }
 leseFilter();
 
@@ -36,8 +44,9 @@ function zumAnfang() {
   if(oben < 0) scrollBy({ top: oben, behavior: 'instant' });
 }
 $('#suche-leeren').onclick = () => {
-  if(filter === 'Alle' || !suche('Alle').length) suchfeld.value = '';
-  filter = 'Alle';
+  const aktivesText = suchfeld.value.trim();
+  if(!aktivesText || filter === 'Alle' || suche('Alle').length === 0 || suche(filter).length > 0) setzeSuchwert('');
+  if(suche(filter).length === 0 || !aktivesText) filter = 'Alle';
   zeichne();
   merkeFilter();
   $('#liste-titel').focus();
@@ -48,21 +57,45 @@ const passt = (w, g) => g === 'Alle' || gruppeVon(w) === g || w.gruppe === g;
 function suche(g) {
   const frage = norm(suchfeld.value.trim());
   return alleWerke.filter(w => passt(w, g)
-    && (!frage || norm([w.id, w.titel || 'ohne Titel', w.jahr, w.technik, w.gruppe, gruppeVon(w), w.motiv].join(' ')).includes(frage)));
+    && (!frage || norm([w.id, w.titel && w.titel !== 'o.T.' ? w.titel : 'ohne Titel', w.jahr, w.technik, w.gruppe, gruppeVon(w), w.motiv].join(' ')).includes(frage)));
+}
+function baueKarten(listeWerke) {
+  if(filter !== 'Alle') return listeWerke.map(w => karte(w));
+  const knoten = [];
+  let letzteGruppe = null;
+  for(const w of listeWerke) {
+    const g = gruppeVon(w);
+    if(g !== letzteGruppe) {
+      knoten.push(Object.assign(document.createElement('h2'), { className: 'gruppen-kopf', textContent: g }));
+      letzteGruppe = g;
+    }
+    knoten.push(karte(w));
+  }
+  return knoten;
 }
 function zeichne() {
-  const frage = norm(suchfeld.value.trim());
+  const roh = suchfeld.value.trim(), frage = norm(roh);
   if(stand === `${filter}|${frage}`) return;
   const erstesMal = stand === undefined;
   stand = `${filter}|${frage}`;
   document.querySelectorAll('#filter button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === filter || (filter === 'Malerei' && alleWerke.some(w => w.gruppe === filter && gruppeVon(w) === b.textContent)))));
   if(erstesMal && stand === 'Alle|') return;
   const gefunden = suche(filter), anderswo = !gefunden.length && filter !== 'Alle' && suche('Alle').length > 0;
-  $('#treffer').textContent = gefunden.length ? `${gefunden.length} ${gefunden.length === 1 ? 'Werk' : 'Werke'}${frage ? ` zu „${suchfeld.value.trim()}“` : ''}`
-    : `${anderswo ? `In ${filter} kein` : 'Kein'} Werk zu „${suchfeld.value.trim()}“ gefunden.`;
-  $('#suche-leeren').textContent = anderswo ? 'In allen Werken suchen' : 'Suche zurücksetzen';
-  $('#suche-leeren').hidden = gefunden.length > 0;
-  $('#karten').replaceChildren(...gefunden.map(karte));
+  $('#treffer').textContent = gefunden.length ? `${gefunden.length} ${gefunden.length === 1 ? 'Werk' : 'Werke'}${frage ? ` zu „${roh}“` : ''}`
+    : `${anderswo ? `In ${filter} kein` : 'Kein'} Werk zu „${roh}“ gefunden.`;
+  const resetKnopf = $('#suche-leeren');
+  if(!gefunden.length) {
+    resetKnopf.textContent = anderswo ? 'In allen Werken suchen' : 'Suche zurücksetzen';
+    resetKnopf.setAttribute('aria-label', resetKnopf.textContent);
+    resetKnopf.hidden = false;
+  } else if(frage) {
+    resetKnopf.textContent = `Suche: „${roh}“ ×`;
+    resetKnopf.setAttribute('aria-label', `Suche „${roh}“ zurücksetzen`);
+    resetKnopf.hidden = false;
+  } else {
+    resetKnopf.hidden = true;
+  }
+  $('#karten').replaceChildren(...baueKarten(gefunden));
 }
 
 function merkeFilter() {
@@ -89,7 +122,7 @@ function zeige({ von } = {}) {
   document.title = w ? seitentitel(w) : 'Arbeiten: Hochdruck, Tiefdruck und Malerei – Christiane Pönisch';
   scrollTo({ top: w ? 0 : listenPosition, behavior: 'instant' });
   if(w) fliege(von);
-  if(!wechsel || document.activeElement === suchfeld) return;
+  if(!wechsel || document.activeElement === suchfeld || document.activeElement === suchfeldMobil) return;
   // Zurück in der Liste geht es bei der Karte des zuletzt gezeigten Werks weiter.
   const karteDavor = !w && letztesWerk && $(`#karten [href="#werk-${letztesWerk.id}"]`);
   (karteDavor || $(w ? '#werk-titel' : '#liste-titel')).focus({ preventScroll: true });
@@ -103,16 +136,18 @@ function gehe(hash, opt) {
   if(wechsleAdresse(hash, opt?.sofort)) zeige(opt);
 }
 
-suchfeld.addEventListener('input', () => {
-  if(suchfeld.value.trim()) filter = 'Alle';
-  if(!werkSeite.hidden) { listenPosition = 0; gehe('#', { sofort: true }); } else zeichne();
-  merkeFilter();
-});
-$('.suche').onsubmit = e => {
-  e.preventDefault();
-  $('#menu').setAttribute('aria-expanded', 'false');
-  if(!werkSeite.hidden) gehe('#');
-};
+for(const feld of [suchfeld, suchfeldMobil].filter(Boolean)) {
+  feld.addEventListener('input', () => {
+    setzeSuchwert(feld.value);
+    if(!werkSeite.hidden) { listenPosition = 0; gehe('#', { sofort: true }); } else zeichne();
+    merkeFilter();
+  });
+  feld.closest('form').onsubmit = e => {
+    e.preventDefault();
+    $('#menu').setAttribute('aria-expanded', 'false');
+    if(!werkSeite.hidden) gehe('#');
+  };
+}
 // „Arbeiten“ im Menü führt von der Detailseite direkt zur Liste zurück.
 document.querySelector('nav a[href="arbeiten.html"]').addEventListener('click', e => {
   if(werkSeite.hidden || e.metaKey || e.ctrlKey || e.shiftKey) return;

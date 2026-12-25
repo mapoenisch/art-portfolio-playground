@@ -51,6 +51,6 @@ Aufbau, Bildoptimierung und Gestaltungsdetails stehen in `README.md`.
 ## Technische Stolperstellen
 
 - Der Rundgang (`rundgang.html`) lädt three.js als Modul und braucht den lokalen Server; per Doppelklick geöffnet bleibt er leer.
-- Alle Skripte mit `defer` laden, `werke.js` und `seite.js` vor `lupe.js` und dem Seitenskript.
+- Alle Skripte mit `defer` laden, `werke.js` und `seite.js` vor dem Seitenskript (bzw. `type="module"`-Skript).
 - Die Werkliste in `entwurf-homepage/arbeiten.html` wird erzeugt: nach Änderungen an `werke.js` `python3 scripts/homepage_karten.py` ausführen. `alle-werke.html` (Seite ohne JavaScript) von Hand anpassen.
 - `rohfotos/` liegt nur lokal (in `.gitignore`) und bleibt außerhalb von `entwurf-homepage/`.

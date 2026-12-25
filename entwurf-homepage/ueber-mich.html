@@ -22,10 +22,10 @@
 <link rel="preload" href="schriften/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schriften/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="werke.css">
 <script defer src="werke.js"></script>
 <script defer src="seite.js"></script>
-<script defer src="lupe.js"></script>
-<script defer src="ueber-mich.js"></script>
+<script type="module" src="ueber-mich.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -84,6 +84,17 @@
 </section>
 </main>
 <footer class="wrap"><a class="marke" href="./">Christiane Pönisch</a><a class="recht-link" href="impressum.html">Impressum</a><a class="recht-link" href="datenschutz.html">Datenschutz</a></footer>
-<dialog id="lupe" aria-label="Werkansicht"><div class="leiste"><span id="stand"></span><button aria-label="Schließen" autofocus><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-<div class="grossbereich"><div id="gross"></div><div id="bildstatus" hidden><p id="bildmeldung"></p><button id="bild-neu" type="button" hidden>Erneut versuchen</button></div></div><p id="lupe-status" class="nur-lesbar" role="status" aria-atomic="true"></p><div class="leiste"><button aria-label="Vorheriges Werk"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button><div id="daten"></div><button aria-label="Nächstes Werk"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div></dialog>
+<dialog id="grossansicht" aria-label="Werkansicht">
+<p id="gross-stand-text"></p>
+<button type="button" class="zu" aria-label="Schließen"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<div id="gross-flaeche" tabindex="0" role="group" aria-label="Werkbild"></div>
+<div class="gross-stand"><p id="gross-meldung" role="status"></p><button id="gross-neu" type="button" hidden>Erneut versuchen</button></div>
+<p id="gross-live" class="nur-lesbar" role="status" aria-atomic="true"></p>
+<div class="gross-fuss">
+<button id="gross-vor" class="gross-nav" type="button" aria-label="Vorheriges Werk" hidden><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+<div id="gross-daten" class="gross-daten" hidden></div>
+<button id="gross-zoom" class="gross-zoom" type="button">Vergrößern</button>
+<button id="gross-nach" class="gross-nav" type="button" aria-label="Nächstes Werk" hidden><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</div>
+</dialog>
 </body></html>

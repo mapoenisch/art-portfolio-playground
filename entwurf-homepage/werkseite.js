@@ -1,4 +1,4 @@
-/* Gemeinsam für „Arbeiten“ und „Rundgang“: Werkdaten, Karten, Detailseite und Großansicht. */
+/* Gemeinsam für „Arbeiten“, „Rundgang“ und „Über Mich“: Werkdaten, Karten, Detailseite und Großansicht. */
 export const $ = s => document.querySelector(s);
 export const alleWerke = werke; // aus werke.js
 export const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6,15 +6,16 @@ export const dauer = ms => ruhig.matches ? 0 : ms;
 
 export const gruppeVon = w => w.gruppe === 'Malerei' ? w.untergruppe : w.gruppe;
 export const gruppen = [...new Set(alleWerke.map(gruppeVon))];
-const titelVon = w => w.titel || 'ohne Titel';
-export const zeile1 = w => `${w.id} · ${w.titel || w.jahr ? `${titelVon(w)}, ${w.jahr || 'ohne Jahr'}` : 'ohne Titel u. Jahr'}`;
-const technikKurz = t => t.replace(/^(Hochdruck|Tiefdruck), /, '').replace(/, Handabzug$/, '');
+const hatTitel = w => Boolean(w.titel && w.titel !== 'o.T.');
+export const titelVon = w => hatTitel(w) ? w.titel : 'ohne Titel';
+export const zeile1 = w => `${w.id} · ${hatTitel(w) || w.jahr ? `${titelVon(w)}, ${w.jahr || 'ohne Jahr'}` : 'ohne Titel u. Jahr'}`;
+export const technikKurz = t => t.replace(/^(Hochdruck|Tiefdruck), /, '').replace(/, Handabzug$/, '');
 export const zeile2 = w => `${w.masse} · ${technikKurz(w.technik)}`;
-export const seitentitel = w => `${titelVon(w)}${w.titel ? '' : ` (Nr. ${w.id})`} – Christiane Pönisch`;
+export const seitentitel = w => `${titelVon(w)}${hatTitel(w) ? '' : ` (Nr. ${w.id})`} – Christiane Pönisch`;
 
 export function bild(w, detail = false) {
   const img = new Image(detail ? w.breite : w.vorschau_breite, detail ? w.hoehe : w.vorschau_hoehe);
-  img.alt = [w.titel || `Werk Nr. ${w.id}`, w.motiv, 'Christiane Pönisch', w.technik, w.jahr].filter(Boolean).join(', ');
+  img.alt = [hatTitel(w) ? w.titel : `Werk Nr. ${w.id}`, w.motiv, 'Christiane Pönisch', w.technik, w.jahr].filter(Boolean).join(', ');
   img.decoding = 'async';
   if(!detail) img.loading = 'lazy';
   img.src = `bilder/${detail ? '' : 'vorschau/'}${w.dateiname}.${(detail ? w.detail_webp : w.vorschau_webp) ? 'webp' : 'jpg'}`;
@@ -87,7 +88,7 @@ export function fuelleWerk(w) {
   $('#werk-stand').textContent = platz;
   $('#werk-raum').href = `rundgang.html#bild-${w.id}`;
   $('#werk-anfrage').href = `kontakt.html?werk=${w.id}`;
-  $('#werk-titel').textContent = w.titel === 'o.T.' ? 'o. T.' : titelVon(w);
+  $('#werk-titel').textContent = titelVon(w);
   const g = gruppeVon(w);
   const zeilen = [['Nummer', w.id], ['Jahr', w.jahr || 'ohne Jahr'], ['Breite x Höhe', w.masse], ['Technik', technikKurz(w.technik)],
     ['Werkgruppe', w.gruppe === 'Malerei' ? `Malerei, ${g}` : g]];
@@ -119,20 +120,28 @@ export function fliege(von) {
   document.body.append(f);
   rahmen.classList.add('wartet');
   seite.classList.add('oeffnet');
-  f.animate([
+  const anim = f.animate([
     { transform: `translate(${von.left - nach.left}px, ${von.top - nach.top}px) scale(${von.width / nach.width}, ${von.height / nach.height})` },
     { transform: 'none' }
-  ], { duration: 420, easing: 'cubic-bezier(.25,.75,.25,1)', fill: 'both' }).onfinish = () => { rahmen.classList.remove('wartet'); f.remove(); };
-  detailUhr = setTimeout(() => seite.classList.remove('oeffnet'), 520);
+  ], { duration: 360, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'both' });
+  anim.onfinish = () => {
+    rahmen.classList.remove('wartet');
+    seite.classList.remove('oeffnet');
+    f.remove();
+  };
+  detailUhr = setTimeout(() => seite.classList.remove('oeffnet'), 380);
 }
 
-/* Großansicht: Klick, Knopf oder Tasten (Enter, +, -) vergrößern auf Originalgröße, Klick daneben schließt. */
+/* Einheitliche Großansicht für „Arbeiten“, „Rundgang“ und „Über Mich“ (1:1-Zoom, Ziehen, Blättern). */
 const gross = $('#grossansicht'), flaeche = $('#gross-flaeche'), zoomKnopf = $('#gross-zoom');
 const grossMeldung = $('#gross-meldung'), grossNeu = $('#gross-neu');
-let grossUhr;
+const grossVor = $('#gross-vor'), grossNach = $('#gross-nach'), grossDaten = $('#gross-daten');
+const grossStand = $('#gross-stand-text'), grossLive = $('#gross-live'), grossZu = gross?.querySelector('.zu');
+let grossUhr, grossListe = [], grossIndex = 0, grossRueckkehr = null, grossOpt = {};
+
 function setzeNah(an, x = .5, y = .5) {
   const img = flaeche.firstChild;
-  if(zoomKnopf.hidden) return;
+  if(!img || zoomKnopf.hidden) return;
   flaeche.classList.toggle('nah', an);
   zoomKnopf.textContent = an ? 'Verkleinern' : 'Vergrößern';
   flaeche.setAttribute('aria-label', an ? 'Werkbild, vergrößert. Pfeiltasten verschieben den Ausschnitt.' : 'Werkbild');
@@ -141,15 +150,16 @@ function setzeNah(an, x = .5, y = .5) {
 }
 // Passt das Bild schon in voller Größe auf den Schirm, gibt es nichts zu vergrößern.
 function pruefeZoom() {
-  const img = flaeche.firstChild;
+  const img = flaeche?.firstChild;
   if(!img?.naturalWidth || flaeche.classList.contains('nah')) return;
   zoomKnopf.hidden = img.naturalWidth <= img.offsetWidth * 1.05;
   flaeche.classList.toggle('voll', zoomKnopf.hidden);
 }
 addEventListener('resize', pruefeZoom);
-function ladeGross(erneut = false) {
+
+function ladeGross(w, erneut = false) {
   clearTimeout(grossUhr);
-  const img = bild(aktuelles, true);
+  const img = bild(w, true);
   img.draggable = false;
   if(erneut) img.src += `?erneut=${Date.now()}`;
   img.classList.add('laedt');
@@ -169,47 +179,133 @@ function ladeGross(erneut = false) {
   img.onload = () => { if(fertig('')) { img.classList.remove('laedt'); pruefeZoom(); } };
   img.onerror = () => { if(fertig('Das Bild konnte nicht geladen werden.')) grossNeu.hidden = false; };
 }
-function oeffneGross() {
-  ladeGross();
-  gross.showModal();
-}
-gross.querySelector('.zu').onclick = () => gross.close();
-gross.addEventListener('close', () => clearTimeout(grossUhr));
-zoomKnopf.onclick = () => setzeNah(!flaeche.classList.contains('nah'));
-grossNeu.onclick = () => { gross.querySelector('.zu').focus(); ladeGross(true); };
-// Mit der Maus lässt sich der vergrößerte Ausschnitt ziehen; Finger scrollen ohnehin.
-let griff = null;
-flaeche.addEventListener('pointerdown', e => {
-  griff = null;
-  if(e.pointerType !== 'mouse' || e.button || e.target !== flaeche.firstChild || !flaeche.classList.contains('nah')) return;
-  griff = { x: e.clientX, y: e.clientY, links: flaeche.scrollLeft, oben: flaeche.scrollTop, gezogen: false };
-});
-flaeche.addEventListener('pointermove', e => {
-  if(!griff || !e.buttons) return;
-  const dx = e.clientX - griff.x, dy = e.clientY - griff.y;
-  if(!griff.gezogen) {
-    if(Math.hypot(dx, dy) < 5) return;
-    griff.gezogen = true;
-    flaeche.setPointerCapture(e.pointerId);
-    flaeche.classList.add('zieht');
+
+function zeigeGross(i, neuGeoeffnet = false) {
+  const ziel = Math.max(0, Math.min(i, grossListe.length - 1));
+  if(!neuGeoeffnet && ziel === grossIndex) return;
+  grossIndex = ziel;
+  const w = grossListe[grossIndex];
+  const mehr = grossListe.length > 1;
+  if(grossVor && grossNach) {
+    const fokus = document.activeElement;
+    grossVor.hidden = grossNach.hidden = !mehr;
+    grossVor.disabled = grossIndex === 0;
+    grossNach.disabled = grossIndex === grossListe.length - 1;
+    if(fokus === grossVor && grossVor.disabled) (grossNach.disabled ? grossZu : grossNach).focus();
+    if(fokus === grossNach && grossNach.disabled) (grossVor.disabled ? grossZu : grossVor).focus();
   }
-  flaeche.scrollTo(griff.links - dx, griff.oben - dy);
-});
-for(const art of ['pointerup', 'pointercancel']) flaeche.addEventListener(art, () => flaeche.classList.remove('zieht'));
-flaeche.onclick = e => {
-  if(griff?.gezogen) { griff = null; return; } // Loslassen nach dem Ziehen ist kein Klick
-  const img = flaeche.firstChild, r = img.getBoundingClientRect();
-  if(e.target !== img) return gross.close();
-  setzeNah(!flaeche.classList.contains('nah'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-};
-gross.addEventListener('keydown', e => {
-  if(e.metaKey || e.ctrlKey || e.altKey) return;
-  if(e.key === '+') setzeNah(true);
-  if(e.key === '-') setzeNah(false);
-  if(e.key === 'Enter' && e.target === flaeche) setzeNah(!flaeche.classList.contains('nah'));
-});
-$('#werk-bild').onclick = $('#werk-lupe').onclick = oeffneGross;
-addEventListener('popstate', () => gross.close());
+  if(grossStand) grossStand.textContent = mehr ? `${gruppeVon(w)} · ${grossIndex + 1} / ${grossListe.length}` : '';
+  if(grossDaten) {
+    grossDaten.hidden = !grossOpt.mitDaten;
+    if(grossOpt.mitDaten) {
+      const titel = neu('span', { className: 'werktitel', textContent: zeile1(w) });
+      const details = neu('small', { textContent: zeile2(w) });
+      const anfrage = neu('a', { className: 'anfrage', href: `kontakt.html?werk=${w.id}`, textContent: 'Zu diesem Werk schreiben' });
+      grossDaten.replaceChildren(titel, details, anfrage);
+    }
+  }
+  if(grossLive) grossLive.textContent = `${titelVon(w)}${mehr ? `, ${grossIndex + 1} von ${grossListe.length}` : ''}`;
+  ladeGross(w);
+  grossOpt.onWechsel?.(w, grossIndex, neuGeoeffnet);
+}
+
+export function grossOeffnen(liste, startIndex = 0, ausloeser = null, opt = {}) {
+  if(!gross || !liste.length) return;
+  grossListe = liste;
+  grossRueckkehr = ausloeser;
+  grossOpt = opt;
+  gross.classList.toggle('ohne-motion', !!opt.ohneMotion);
+  const warOffen = gross.open;
+  if(!warOffen) gross.showModal();
+  zeigeGross(startIndex, !warOffen || opt.neu);
+}
+
+export function grossSchliessen(mitCallback = true) {
+  if(!gross?.open) return;
+  if(mitCallback && grossOpt.onSchliessen?.() === false) return;
+  gross.close();
+}
+
+export function grossOffen() {
+  return !!gross?.open;
+}
+
+if(gross) {
+  grossZu.onclick = () => grossSchliessen();
+  if(grossVor) grossVor.onclick = () => zeigeGross(grossIndex - 1);
+  if(grossNach) grossNach.onclick = () => zeigeGross(grossIndex + 1);
+  gross.addEventListener('cancel', e => {
+    if(grossOpt.onSchliessen) {
+      e.preventDefault();
+      grossSchliessen();
+    }
+  });
+  gross.addEventListener('close', () => {
+    clearTimeout(grossUhr);
+    flaeche.replaceChildren();
+    grossMeldung.textContent = '';
+    grossNeu.hidden = true;
+    const rueck = grossRueckkehr;
+    grossRueckkehr = null;
+    if(rueck?.isConnected) requestAnimationFrame(() => rueck.focus({ preventScroll: true }));
+  });
+  zoomKnopf.onclick = () => setzeNah(!flaeche.classList.contains('nah'));
+  grossNeu.onclick = () => { grossZu.focus(); ladeGross(grossListe[grossIndex], true); };
+
+  // Mit der Maus lässt sich der vergrößerte Ausschnitt ziehen; im Listenmodus blättert Wischen.
+  let griff = null, wisch = null;
+  flaeche.addEventListener('pointerdown', e => {
+    griff = null;
+    if(e.pointerType === 'mouse' && !e.button && e.target === flaeche.firstChild && flaeche.classList.contains('nah')) {
+      griff = { x: e.clientX, y: e.clientY, links: flaeche.scrollLeft, oben: flaeche.scrollTop, gezogen: false };
+    }
+  });
+  flaeche.addEventListener('pointermove', e => {
+    if(!griff || !e.buttons) return;
+    const dx = e.clientX - griff.x, dy = e.clientY - griff.y;
+    if(!griff.gezogen) {
+      if(Math.hypot(dx, dy) < 5) return;
+      griff.gezogen = true;
+      flaeche.setPointerCapture(e.pointerId);
+      flaeche.classList.add('zieht');
+    }
+    flaeche.scrollTo(griff.links - dx, griff.oben - dy);
+  });
+  for(const art of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    flaeche.addEventListener(art, () => {
+      flaeche.classList.remove('zieht');
+      if(art !== 'pointerup' || !griff?.gezogen) griff = null;
+    });
+  }
+  flaeche.addEventListener('touchstart', e => {
+    const gezoomt = flaeche.classList.contains('nah') || (window.visualViewport?.scale || 1) > 1.01;
+    wisch = grossListe.length > 1 && e.touches.length === 1 && !gezoomt ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  flaeche.addEventListener('touchcancel', () => { wisch = null; });
+  flaeche.addEventListener('touchend', e => {
+    if(!wisch) return;
+    const dx = e.changedTouches[0].clientX - wisch.x, dy = e.changedTouches[0].clientY - wisch.y;
+    wisch = null;
+    if(Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    zeigeGross(grossIndex + (dx < 0 ? 1 : -1));
+  });
+  flaeche.onclick = e => {
+    if(griff?.gezogen) { griff = null; return; }
+    const img = flaeche.firstChild, r = img?.getBoundingClientRect();
+    if(!img || e.target !== img || !r.width) return grossSchliessen();
+    setzeNah(!flaeche.classList.contains('nah'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  };
+  gross.addEventListener('keydown', e => {
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(e.key === '+') setzeNah(true);
+    if(e.key === '-') setzeNah(false);
+    if(e.key === 'Enter' && e.target === flaeche) setzeNah(!flaeche.classList.contains('nah'));
+    if((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && grossListe.length > 1 && !flaeche.classList.contains('nah')) {
+      e.preventDefault();
+      zeigeGross(grossIndex + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+}
 
 /** Verbindet Links, Blättern und Tasten der Detailseite mit der jeweiligen Seite. */
 export function verbinde(gehe) {
@@ -217,8 +313,12 @@ export function verbinde(gehe) {
     const i = alleWerke.indexOf(aktuelles);
     gehe(`#werk-${alleWerke[(i + d + alleWerke.length) % alleWerke.length].id}`);
   };
+  $('#werk-bild').onclick = $('#werk-lupe').onclick = e => grossOeffnen([aktuelles], 0, e.currentTarget, {
+    ohneMotion: !e.detail
+  });
   $('#werk-vor').onclick = () => blaettere(-1);
   $('#werk-nach').onclick = () => blaettere(1);
+  addEventListener('popstate', () => grossSchliessen(false));
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]:not(.sprung)');
     if(!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -226,7 +326,7 @@ export function verbinde(gehe) {
     gehe(a.getAttribute('href'), { von: a.querySelector('.rahmen img')?.getBoundingClientRect() });
   });
   document.addEventListener('keydown', e => {
-    if($('#werk').hidden || gross.open || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
+    if($('#werk').hidden || grossOffen() || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
     if($('#menu').getAttribute('aria-expanded') === 'true') return;
     if(e.key === 'ArrowRight') blaettere(1);
     if(e.key === 'ArrowLeft') blaettere(-1);

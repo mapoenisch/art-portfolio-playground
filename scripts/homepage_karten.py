@@ -15,13 +15,19 @@ from pathlib import Path
 ORDNER = Path(__file__).resolve().parent.parent / "entwurf-homepage"
 
 
+def gruppe_von(w):
+    return w["untergruppe"] if w["gruppe"] == "Malerei" else w["gruppe"]
+
+
 def karte(w, i):
     # Beschriftung wie zeile1/zeile2/bild in werkseite.js
-    titel = w.get("titel") or "ohne Titel"
+    roh_titel = w.get("titel") or ""
+    hat_titel = bool(roh_titel and roh_titel != "o.T.")
+    titel = roh_titel if hat_titel else "ohne Titel"
     jahr = w.get("jahr")
-    name = f"{titel}, {jahr or 'ohne Jahr'}" if w.get("titel") or jahr else "ohne Titel u. Jahr"
+    name = f"{titel}, {jahr or 'ohne Jahr'}" if hat_titel or jahr else "ohne Titel u. Jahr"
     technik = re.sub(r", Handabzug$", "", re.sub(r"^(Hochdruck|Tiefdruck), ", "", w["technik"]))
-    alt = ", ".join(filter(None, [w.get("titel") or f"Werk Nr. {w['id']}", w.get("motiv"), "Christiane Pönisch", w["technik"], jahr]))
+    alt = ", ".join(filter(None, [roh_titel if hat_titel else f"Werk Nr. {w['id']}", w.get("motiv"), "Christiane Pönisch", w["technik"], jahr]))
     gross = f"bilder/{w['dateiname']}.{'webp' if w.get('detail_webp') else 'jpg'}"
     klein = f"bilder/vorschau/{w['dateiname']}.{'webp' if w.get('vorschau_webp') else 'jpg'}"
     satz = f"{klein} {w['vorschau_breite']}w"
@@ -51,7 +57,15 @@ def main():
         kleine_vorschau(w)
     seite = ORDNER / "arbeiten.html"
     html = seite.read_text(encoding="utf-8")
-    liste = "\n".join(karte(w, i) for i, w in enumerate(werke))
+    zeilen = []
+    letzte_gruppe = None
+    for i, w in enumerate(werke):
+        g = gruppe_von(w)
+        if g != letzte_gruppe:
+            zeilen.append(f'<h2 class="gruppen-kopf">{escape(g)}</h2>')
+            letzte_gruppe = g
+        zeilen.append(karte(w, i))
+    liste = "\n".join(zeilen)
     html, a = re.subn(r'(<div id="karten" class="karten">).*?(</div>)', lambda m: f"{m[1]}\n{liste}\n{m[2]}", html, count=1, flags=re.S)
     html, b = re.subn(r'(<p id="treffer"[^>]*>).*?(</p>)', lambda m: f"{m[1]}{len(werke)} Werke{m[2]}", html, count=1, flags=re.S)
     assert a == b == 1, "Marken in arbeiten.html nicht gefunden"
