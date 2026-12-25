@@ -7,7 +7,7 @@
         "rule": "cramped-padding",
         "value": "*",
         "files": [
-          "site/index.html"
+          "entwurf-homepage/index.html"
         ],
         "createdAt": "2026-12-19T13:57:42.519Z",
         "reason": "Die dunklen Abschnitte haben 68–120 px vertikalen und 20–40 px horizontalen Innenabstand im direkten .wrap.block-Kind. Die unterstrichenen Galeriefilter haben 13 px vertikales Button-Padding; ihre Unterstreichung liegt bewusst an der durchgehenden Trennlinie."
@@ -16,7 +16,7 @@
         "rule": "cream-palette",
         "value": "*",
         "files": [
-          "site/index.html"
+          "entwurf-homepage/index.html"
         ],
         "createdAt": "2026-12-19T13:57:42.533Z",
         "reason": "Bestehende Gestaltung des Kunstportfolios: warmes Papier (#eee7dd) als bewusst beibehaltener Kontrast zum dunklen Ausstellungsbereich (#292623). Die Erweiterung der Galerie erhält dieses Farbsystem."
@@ -25,11 +25,11 @@
         "rule": "cream-palette",
         "value": "*",
         "files": [
-          "site/datenschutz.html",
-          "site/impressum.html"
+          "entwurf-homepage/datenschutz.html",
+          "entwurf-homepage/impressum.html"
         ],
         "createdAt": "2026-12-20T12:24:57.694Z",
-        "reason": "Agent: Beide Rechtstexte uebernehmen bewusst die bereits etablierte Portfolio-Palette aus site/stil.css (--papier: #eee7dd), damit die Unterseiten zum bestehenden Auftritt passen."
+        "reason": "Agent: Beide Rechtstexte uebernehmen bewusst die bereits etablierte Portfolio-Palette aus entwurf-homepage/stil.css (--papier: #eee7dd), damit die Unterseiten zum bestehenden Auftritt passen."
       }
     ]
   }

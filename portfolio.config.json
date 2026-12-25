@@ -57,42 +57,42 @@
     "ueberschrift": "Malerei und Grafik",
     "button": "Arbeiten ansehen",
     "webbilder": [
-      "site/bilder/christiane.jpg",
-      "site/bilder/christiane.webp"
+      "entwurf-homepage/bilder/christiane.jpg",
+      "entwurf-homepage/bilder/christiane.webp"
     ]
   },
   "ueber": {
     "tonfall": "Sachlich, dritte Person",
     "eckdaten": "Handschriftlicher Text der Künstlerin",
-    "eckdaten_inhalt": "rohfotos/ueber-mich-text.jpeg, ausformuliert in site/ueber-mich.html",
+    "eckdaten_inhalt": "rohfotos/ueber-mich-text.jpeg, ausformuliert in entwurf-homepage/ueber-mich.html",
     "portraet": "Atelierfoto links, drei Selbstportraits übereinander rechts",
     "portraet_datei": "rohfotos/ueber-mich.jpeg",
     "portraet_bilder": [
       {
         "quelle": "rohfotos/ueber-mich.jpeg",
-        "webp": "site/bilder/christiane-poenisch-ueber-mich.webp",
-        "jpg": "site/bilder/christiane-poenisch-ueber-mich.jpg",
+        "webp": "entwurf-homepage/bilder/christiane-poenisch-ueber-mich.webp",
+        "jpg": "entwurf-homepage/bilder/christiane-poenisch-ueber-mich.jpg",
         "breite": 1490,
         "hoehe": 1800
       },
       {
         "quelle": "rohfotos/Druck/Hochdruck/Selbstportrait/56-Selbstportrait-in-Blau-2021.jpg",
-        "webp": "site/bilder/56-Selbstportrait-in-Blau-2021.webp",
-        "jpg": "site/bilder/56-Selbstportrait-in-Blau-2021.jpg",
+        "webp": "entwurf-homepage/bilder/56-Selbstportrait-in-Blau-2021.webp",
+        "jpg": "entwurf-homepage/bilder/56-Selbstportrait-in-Blau-2021.jpg",
         "breite": 638,
         "hoehe": 908
       },
       {
         "quelle": "rohfotos/Druck/Hochdruck/Selbstportrait/57-Selbstportrait-in-Rosa-2021.jpg",
-        "webp": "site/bilder/57-Selbstportrait-in-Rosa-2021.webp",
-        "jpg": "site/bilder/57-Selbstportrait-in-Rosa-2021.jpg",
+        "webp": "entwurf-homepage/bilder/57-Selbstportrait-in-Rosa-2021.webp",
+        "jpg": "entwurf-homepage/bilder/57-Selbstportrait-in-Rosa-2021.jpg",
         "breite": 638,
         "hoehe": 908
       },
       {
         "quelle": "rohfotos/Druck/Hochdruck/Selbstportrait/58-Selbstportrait-in-Orange-2021.jpg",
-        "webp": "site/bilder/58-Selbstportrait-in-Orange-2021.webp",
-        "jpg": "site/bilder/58-Selbstportrait-in-Orange-2021.jpg",
+        "webp": "entwurf-homepage/bilder/58-Selbstportrait-in-Orange-2021.webp",
+        "jpg": "entwurf-homepage/bilder/58-Selbstportrait-in-Orange-2021.jpg",
         "breite": 638,
         "hoehe": 908
       }

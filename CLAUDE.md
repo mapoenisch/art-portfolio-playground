@@ -24,7 +24,7 @@ Diese Repo ist eine Kopie von `art-portfolio`, der Portfolio-Website „Malerei 
 ## Mit Ideen arbeiten
 
 - Freies Ausprobieren ist erwünscht: Layout, Schrift, Farben, Übergänge und Bibliotheken dürfen vom Stand der Haupt-Repo abweichen.
-- Eine Idee entweder direkt in `site/` umsetzen oder, wenn sie eigenständig neben der Seite stehen soll, in einem Ordner `entwurf-<name>/` (Beispiel: `entwurf-rundgang/`).
+- Es gibt genau einen Entwurf: `entwurf-homepage/` (Homepage mit 3D-Rundgang). Ideen direkt dort umsetzen. Einen weiteren Ordner `entwurf-<name>/` nur anlegen, wenn Marc es möchte.
 - In `art-portfolio` nur auf ausdrücklichen Auftrag von Marc etwas ändern. Eine Idee dort neu einbauen und an den aktuellen Stand anpassen, keine ganzen Branches oder Dateien übernehmen: Beide Repos entwickeln sich getrennt.
 - Bei der Übergabe einer Idee nennen: was sie bewirkt, welche Dateien betroffen sind, welche Bibliotheken sie braucht und was noch offen ist.
 
@@ -33,7 +33,7 @@ Diese Repo ist eine Kopie von `art-portfolio`, der Portfolio-Website „Malerei 
 Statisches HTML, CSS und JavaScript, kein Build-Schritt:
 
 ```bash
-python3 -m http.server -d site 8000
+python3 -m http.server --bind 127.0.0.1 -d entwurf-homepage 8010
 ```
 
 Aufbau, Bildoptimierung und Gestaltungsdetails stehen in `README.md`.
@@ -42,7 +42,7 @@ Aufbau, Bildoptimierung und Gestaltungsdetails stehen in `README.md`.
 
 - **Nichts erfinden:** Titel, Jahre, Technik, Maße, Biografie und Kontaktdaten kommen von Marc bzw. der Künstlerin. Für die Inhalte ist `art-portfolio` maßgeblich, der Stand hier kann veraltet sein. Fehlt etwas, `[[PLATZHALTER: …]]` setzen.
 - `<meta name="robots" content="noindex">` bleibt dauerhaft auf jeder Seite, auch in neuen Entwürfen.
-- Die E-Mail-Adresse bleibt verschleiert (Nutzername und Domain getrennt, siehe `site/kontakt.js`).
+- Die E-Mail-Adresse bleibt verschleiert (Nutzername und Domain getrennt, siehe `entwurf-homepage/kontakt.js`).
 - Sichtbarer Text: **Pönisch**. URLs und Dateinamen: **poenisch**.
 - Werke immer unbeschnitten in der Großansicht zeigen. Beschriftung: „Nummer · Titel, Jahr“ und „Breite x Höhe · Technik“.
 - Bilddateien und Werknummern unverändert lassen (`Nummer-Titel-Jahr`, z. B. `1-Paar-1999.webp`), damit sich Ideen leicht übertragen lassen.
@@ -50,7 +50,7 @@ Aufbau, Bildoptimierung und Gestaltungsdetails stehen in `README.md`.
 
 ## Technische Stolperstellen
 
-- Der Abschnitt „Arbeiten“ steht in `site/index.html` und `site/arbeiten.html`; Änderungen daran in beiden Dateien vornehmen.
+- Der Rundgang (`rundgang.html`) lädt three.js als Modul und braucht den lokalen Server; per Doppelklick geöffnet bleibt er leer.
 - Alle Skripte mit `defer` laden, `werke.js` und `seite.js` vor `lupe.js` und dem Seitenskript.
-- `site/galerie-ohne-js.html` wird erzeugt: nach Änderungen an `werke.js` `python3 scripts/galerie_fallback.py` ausführen, Änderungen an der Ausgabe im Skript vornehmen.
-- `rohfotos/` liegt nur lokal (in `.gitignore`) und bleibt außerhalb von `site/`.
+- Die Werkliste in `entwurf-homepage/arbeiten.html` wird erzeugt: nach Änderungen an `werke.js` `python3 scripts/homepage_karten.py` ausführen. `alle-werke.html` (Seite ohne JavaScript) von Hand anpassen.
+- `rohfotos/` liegt nur lokal (in `.gitignore`) und bleibt außerhalb von `entwurf-homepage/`.
